@@ -2,7 +2,7 @@
 
 Moi agenci do Claude Code: marketing (SEO, GEO, AI), reklamy, analityka, projekty, programowanie, grafika i wideo, testy i audyty stron.
 
-Większość agentów pochodzi z projektu [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (licencja MIT). Agenci z polskimi nazwami (`zespol-*`, `audytor-seo-geo-ai`, `analityk-ga4-ahrefs`, `specjalista-opinii-trusted-shops`, `tworca-przepisow-i-grafik`, `badacz-marketingu-online`) zostali napisani dla tego repozytorium.
+Większość agentów pochodzi z projektu [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (licencja MIT). Agenci z polskimi nazwami (`zespol-*`, `audytor-seo-geo-ai`, `analityk-ga4-ahrefs`, `specjalista-opinii-trusted-shops`, `tworca-przepisow-i-grafik`, `badacz-marketingu-online`, `pomocnik-stolarski`) zostali napisani dla tego repozytorium.
 
 ## Zespół 4 kroków
 
@@ -19,6 +19,11 @@ Uruchamianie (w Claude Code otwartym w tym repozytorium):
 - `/ocena-po-miesiacu` – krok 4
 
 Raporty trafiają do folderu `raporty/`.
+
+## Pomocnik stolarski
+
+- Agent `pomocnik-stolarski` – projektuje konstrukcje z drewna (altana, wiata, pergola, taras, płot, furtka, schody, donica, ławka, stół i inne): lista cięć, kąty, spadki, podpory, wręby, czopy, wpusty, nawierty, fundamenty, łączniki, zamówienie tarcicy. Czyta zdjęcia.
+- Aplikacja `stolarz/index.html` – kalkulator z modelem 3D, rzutami (przód, bok, góra) z wymiarami, zdjęciami, asystentem i zapisem do PDF. Otwórz plik w przeglądarce (wymaga internetu do wczytania bibliotek). Zapis PDF i asystent działają w wersji na claude.ai.
 
 ## Instalacja na komputerze (wszystkie projekty)
 

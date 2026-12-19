@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomocnik stolarski</title>
+<meta name="claude:search" content="Kalkulator ciesielski i stolarski: wybierasz konstrukcję z drewna (altana, wiata, pergola, taras, płot, furtka, schody, donica, ławka, stół), wpisujesz wymiary, a strona liczy listę cięć, kąty, spadki, podpory, wręby, czopy, wpusty, nawierty i fundamenty. Projekt widać w 3D i na rzutach z wymiarami, można dodać zdjęcia, zapytać asystenta i zapisać całość do PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1f1a14,#f1e8db);--mute:light-dark(#6b6155,#b3a796);--line:light-dark(#e6ddd0,#3a332a);--pine:light-dark(#e0ad68,#5b3f1f);--pine2:light-dark(#f6e6cf,#241d15);--red:light-dark(#c4321c,#ff6a4d);--card:light-dark(#fffdf9,#1e1a15);--warn:light-dark(#fff1e6,#3a2216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:28px;margin:0 0 12px}h3{font-size:20px;margin:0 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{background:var(--pine);color:light-dark(#2a1c0c,#fbeedd);padding:22px 0 0}
+header .lead{max-width:70ch;margin:6px 0 16px;font-size:17px}
+#types{display:flex;gap:8px;padding-bottom:16px}
+#types button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:104px;padding:10px 10px 8px;border:2px solid transparent;border-radius:10px;background:light-dark(#f3d3a6,#4a3318);color:inherit;font:600 14px Barlow,sans-serif;cursor:pointer}
+#types button svg{width:46px;height:34px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#types button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--red)}
+#types button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+aside section,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;margin:0 0 8px}
+.f label{font-size:15px;line-height:1.25}.f small{display:block;color:var(--mute);font-size:13px}
+.f .in{display:flex;align-items:center;gap:6px}.f .in span{font-size:13px;color:var(--mute);width:22px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 9px;width:100%;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+button.b{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.p{background:var(--red);border-color:var(--red);color:#fff}
+button.b:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viewer{position:relative}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{font:600 15px Barlow,sans-serif;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#v3d,#v2d{height:min(62vh,620px);min-height:360px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:light-dark(#f4efe7,#1d1915)}
+#v2d{background:#fff;display:none;padding:8px}#v2d svg{width:100%;height:100%}
+#pick{position:absolute;left:12px;bottom:58px;max-width:min(420px,80%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;display:none}
+.toggles{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:15px}.toggles label{display:flex;gap:6px;align-items:center;min-height:44px}
+.toggles input{width:20px;min-height:20px;height:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 16px}
+.kpi{border-top:4px solid var(--pine);padding:8px 2px}.kpi b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif}.kpi span{color:var(--mute);font-size:14px}
+.kpi.hot{border-color:var(--red)}
+#warn{margin:0 0 16px;padding:0;list-style:none}#warn li{background:var(--warn);border-left:4px solid var(--red);padding:8px 12px;margin-bottom:6px;border-radius:6px}
+.sec{margin:30px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.note{color:var(--mute);font-size:14px}
+.links{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}.links a{flex:none;color:var(--ink);font-weight:600}
+@media(max-width:900px){.links{position:static}}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.photos figure{margin:0;position:relative}.photos img{width:100%;height:110px;object-fit:cover;border-radius:8px;display:block}
+.photos input{min-height:36px;font-size:14px;padding:4px 6px;margin-top:4px}
+.photos button{position:absolute;top:4px;right:4px;min-height:32px;min-width:32px;border-radius:16px;border:0;background:#000a;color:#fff;cursor:pointer;font-size:16px}
+#chat{display:flex;flex-direction:column;gap:10px;max-height:480px;overflow:auto;margin-bottom:10px}
+.msg{padding:10px 14px;border-radius:10px;white-space:pre-wrap;max-width:85ch}.msg.u{background:var(--pine2);align-self:flex-end}.msg.a{background:var(--card);border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:50;max-width:90vw}
+#report{position:absolute;left:-20000px;top:0;width:794px;background:#fff;color:#111;font:13px/1.45 Barlow,sans-serif;padding:0}
+#report h1{font-size:30px}#report h2{font-size:20px;margin:18px 0 6px;color:#111}#report table{font-size:12px}#report th,#report td{border-bottom:1px solid #ddd;padding:4px 6px;color:#111}
+#report img{max-width:100%;display:block}#report .kpis{margin:10px 0}#report .kpi b{font-size:22px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <h1>Pomocnik stolarski</h1>
+  <p class="lead">Wybierz konstrukcję, wpisz wymiary – dostaniesz listę cięć, kąty, spadki, podpory, wręby, czopy, wpusty i fundamenty. Projekt obejrzysz w 3D i na rzutach, a całość zapiszesz do PDF.</p>
+  <nav id="types" class="scroll" aria-label="Rodzaj konstrukcji"></nav>
+ </div>
+</header>
+
+<main class="wrap grid">
+ <aside>
+  <section>
+   <h2 id="ftitle">Parametry</h2>
+   <div id="fields"></div>
+   <div class="row"><button class="b" id="reset">Przywróć domyślne</button></div>
+  </section>
+  <section>
+   <h3>Zdjęcia do projektu</h3>
+   <p class="note">Miejsce budowy, szkic albo wzór, który Ci się podoba. Trafią do PDF.</p>
+   <input type="file" id="photoIn" accept="image/*" multiple aria-label="Dodaj zdjęcia">
+   <div class="photos" id="photos"></div>
+   <div class="row" style="margin-top:10px"><button class="b" id="aiPhoto" hidden>Rozpoznaj z zdjęcia i dobierz wymiary</button></div>
+  </section>
+  <section>
+   <h3>Materiał i ceny</h3>
+   <div class="f"><label for="s-stocks">Długości handlowe tarcicy<small>w metrach, po przecinku</small></label><input id="s-stocks"></div>
+   <div class="f"><label for="s-kerf">Rzaz piły</label><div class="in"><input id="s-kerf" type="number" min="0" max="8" step="1"><span>mm</span></div></div>
+   <div class="f"><label for="s-price">Cena drewna</label><div class="in"><input id="s-price" type="number" min="0" step="50"><span>zł/m³</span></div></div>
+   <div class="f"><label for="s-bag">Worek betonu 25 kg</label><div class="in"><input id="s-bag" type="number" min="0" step="1"><span>zł</span></div></div>
+  </section>
+  <section>
+   <h3>Zapis</h3>
+   <div class="row">
+    <button class="b p" id="pdf">Zapisz PDF</button>
+    <button class="b" id="saveJson">Zapisz projekt</button>
+    <label class="b" for="loadJson" style="display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:8px;cursor:pointer">Wczytaj</label>
+    <input type="file" id="loadJson" accept="application/json,.json" hidden>
+   </div>
+   <p class="note" id="saveNote">Projekt zapisuje się też sam w tej przeglądarce.</p>
+  </section>
+ </aside>
+
+ <section class="viewer">
+  <div class="tabs" role="group" aria-label="Widok">
+   <button data-v="3d" aria-pressed="true">Model 3D</button>
+   <button data-v="front" aria-pressed="false">Rzut z przodu</button>
+   <button data-v="side" aria-pressed="false">Rzut z boku</button>
+   <button data-v="top" aria-pressed="false">Rzut z góry</button>
+   <button id="fit">Wyśrodkuj</button>
+  </div>
+  <div id="v3d" role="img" aria-label="Model 3D konstrukcji – przeciągnij, aby obrócić, kółkiem przybliż"></div>
+  <div id="v2d"></div>
+  <div id="pick"></div>
+  <div class="toggles">
+   <label><input type="checkbox" id="t-fund" checked> fundamenty</label>
+   <label><input type="checkbox" id="t-roof" checked> pokrycie</label>
+   <label><input type="checkbox" id="t-ctx" checked> otoczenie</label>
+   <label><input type="checkbox" id="t-ground" checked> grunt</label>
+  </div>
+  <p class="note">Kliknij element w modelu, aby zobaczyć jego wymiar i cięcie.</p>
+ </section>
+</main>
+
+<div class="wrap">
+ <div class="kpis" id="kpis"></div>
+ <ul id="warn"></ul>
+ <nav class="links scroll" aria-label="Sekcje">
+  <a href="#ciecia">Lista cięć</a><a href="#zamowienie">Zamówienie</a><a href="#obrobka">Obróbka</a><a href="#fundamenty">Fundamenty</a><a href="#laczniki">Łączniki</a><a href="#obliczenia">Obliczenia</a><a href="#asystent">Asystent</a>
+ </nav>
+ <section class="sec" id="ciecia"><h2>Lista cięć (wykaz elementów)</h2><div id="tCut"></div></section>
+ <section class="sec" id="zamowienie"><h2>Zamówienie tarcicy</h2><p class="note">Elementy rozłożone na długości handlowe z uwzględnieniem rzazu. Elementy dłuższe od najdłuższej sztuki są dzielone ze stykiem na podporze.</p><div id="tOrder"></div></section>
+ <section class="sec" id="obrobka"><h2>Obróbka: wiercenie, frezowanie, wręby, czopy</h2><div id="tOps"></div><div id="tTrace"></div></section>
+ <section class="sec" id="fundamenty"><h2>Fundamenty i podpory</h2><div id="tFnd"></div></section>
+ <section class="sec" id="laczniki"><h2>Łączniki i okucia</h2><div id="tHw"></div></section>
+ <section class="sec" id="obliczenia"><h2>Obliczenia i kontrola</h2><div id="tCalc"></div><p class="note">Wymiarowanie orientacyjne, według reguł ciesielskich dla drewna C24 – nie zastępuje projektu konstruktora przy większych obiektach i dachach pod śnieg.</p></section>
+ <section class="sec panel" id="asystent">
+  <h2>Asystent stolarski</h2>
+  <p class="note" id="aiNote">Zapytaj o połączenia, kolejność montażu, dobór drewna czy impregnację. Asystent zna bieżący projekt i Twoje zdjęcia.</p>
+  <div id="chat" aria-live="polite"></div>
+  <form id="chatForm" class="row">
+   <textarea id="q" placeholder="np. Jak wyciąć wrąb na krokwi i czym ją przykręcić do oczepu?" style="flex:1 1 320px"></textarea>
+   <div class="row" style="flex-direction:column;align-items:stretch">
+    <label class="row note"><input type="checkbox" id="withPh" style="width:20px;min-height:20px"> dołącz zdjęcia</label>
+    <button class="b p" id="ask">Zapytaj</button>
+   </div>
+  </form>
+ </section>
+ <footer>Pomocnik stolarski · wymiary w mm, jeśli nie podano inaczej · strefy przemarzania wg PN-81/B-03020.</footer>
+</div>
+<div id="report" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI, R10=x=>Math.ceil(x/10)*10;
+const lin=(a,b,n)=>n<2?[(a+b)/2]:Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const use=n=>window.claude?.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4200)};
+
+/* ---------- wynik generatora ---------- */
+let R;
+function reset(){R={parts:[],cuts:{},ops:[],fnd:{},calc:[],hw:[],warn:[],kpi:[],trace:null}}
+function cut(n,a,b,L,e,nt,q=1){const s=[Math.min(a,b),Math.max(a,b)];L=Math.round(L);e=e||'90° / 90°';const k=[n,s,L,e].join('|');const c=R.cuts[k]||(R.cuts[k]={n,a:s[0],b:s[1],L,e,nt:nt||'',q:0});c.q+=q}
+function wood(n,g,p,s,r,c){R.parts.push({n,g,m:'wood',p,s,r:r||[0,0,0],c});if(c)cut(n,c.sec[0],c.sec[1],c.L,c.e,c.nt)}
+function conc(n,p,s,lbl){R.parts.push({n,g:'fund',m:'conc',p,s,r:[0,0,0]});const d=lbl||`${fmt(s[0])} × ${fmt(s[2])} × ${fmt(s[1])} (wys.)`;const k=n+d;const f=R.fnd[k]||(R.fnd[k]={n,d,q:0,v:0});f.q++;f.v+=s[0]*s[1]*s[2]/1e9}
+function other(n,g,m,p,s,r){R.parts.push({n,g,m,p,s,r:r||[0,0,0]})}
+const op=(el,o,par,q)=>R.ops.push([el,o,par,q]);
+const hw=(n,q,nt)=>R.hw.push([n,Math.ceil(q),nt||'']);
+const calc=(l,v,nt)=>R.calc.push([l,v,nt||'']);
+const warn=t=>R.warn.push(t);
+const kpi=(l,v,hot)=>R.kpi.push([l,v,hot]);
+const mm=x=>fmt(Math.round(x))+' mm', cm=x=>fmt(x/10,1)+' cm', m=x=>fmt(x/1000,2)+' m', dg=x=>fmt(x,1)+'°';
+function stopa(x,z,a,fr,top=50){conc('Stopa fundamentowa',[x,(top-fr)/2,z],[a,fr+top,a])}
+
+/* ---------- pola ---------- */
+const frostOpt=[['800','strefa I – 0,8 m'],['1000','strefa II – 1,0 m'],['1200','strefa III – 1,2 m'],['1400','strefa IV – 1,4 m']];
+const YN=[['tak','tak'],['nie','nie']];
+const F=(id,l,u,v,min,max,st,h)=>({id,l,u,v,min,max,st,h});
+const O=(id,l,o,v,h)=>({id,l,o,v,h});
+
+const TYPES={
+altana:{name:'Altana / wiata / pergola',icon:'<path d="M4 16 23 4l19 12"/><path d="M8 14v18M38 14v18M8 22l5-5M38 22l-5-5M4 32h38"/>',f:[
+ F('W','Szerokość (wzdłuż kalenicy)','cm',400,150,1200,10),F('D','Głębokość','cm',300,150,800,10),F('H','Wysokość ścian','cm',230,180,350,5,'do górnej krawędzi oczepu'),
+ O('dach','Dach',[['dwu','dwuspadowy'],['jedno','jednospadowy (wiata)'],['plaski','płaski / pergola']],'dwu'),
+ F('kat','Kąt nachylenia dachu','°',30,3,55,1),F('okap','Okap (wysięg dachu)','cm',40,0,80,5),
+ F('slup','Słup – przekrój','mm',120,90,200,10,'kwadratowy'),F('ocz_b','Oczep – szerokość','mm',120,80,200,10),F('ocz_h','Oczep – wysokość','mm',160,100,260,10),
+ F('kr_b','Krokiew – grubość','mm',50,38,100,2),F('kr_h','Krokiew – wysokość','mm',150,95,240,5),F('kr_r','Rozstaw krokwi','cm',70,40,120,5,'osiowo'),
+ F('rozst','Maks. rozstaw słupów','cm',250,120,400,10),O('miecz','Miecze (zastrzały)',YN,'tak'),F('miecz_a','Ramię miecza','cm',50,30,90,5),
+ O('pokr','Pokrycie',[['desk','deskowanie + papa / gont'],['laty','łaty + blachodachówka'],['poli','łaty + poliwęglan'],['brak','brak (pergola)']],'desk'),
+ O('podl','Podłoga drewniana',[['nie','nie'],['tak','tak']],'nie'),O('fund','Posadowienie',[['stopy','stopy betonowe + kotwy'],['podm','podmurówka obwodowa']],'stopy'),O('mroz','Głębokość przemarzania',frostOpt,'1000')],gen:genAltana},
+taras:{name:'Taras drewniany',icon:'<path d="M4 14h38M4 19h38M4 24h38M8 24v8M38 24v8M23 24v8"/>',f:[
+ F('W','Szerokość (wzdłuż ściany)','cm',500,100,1500,10),F('D','Wysięg od budynku','cm',350,100,800,10),F('Hd','Wysokość tarasu przy budynku','cm',50,12,200,1,'wierzch desek'),
+ F('spadek','Spadek od budynku','%',1.5,0,3,0.5),F('dw','Deska – szerokość','mm',145,90,200,5),F('dt','Deska – grubość','mm',28,19,45,1),F('sz','Szczelina między deskami','mm',6,3,12,1),
+ F('lg_b','Legar – szerokość','mm',45,40,100,5),F('lg_h','Legar – wysokość','mm',95,45,195,5),F('lg_r','Rozstaw legarów','cm',40,30,60,5),
+ F('bl_b','Belka nośna – szerokość','mm',70,45,150,5),F('bl_h','Belka nośna – wysokość','mm',145,95,240,5),F('bl_r','Rozstaw belek','cm',110,60,200,10),F('pd_r','Rozstaw podpór pod belką','cm',150,60,250,10),
+ O('fund','Podpory',[['stopy','stopy betonowe + słupki'],['wsp','wsporniki regulowane na płytach'],['bloczki','bloczki betonowe na podsypce']],'stopy'),O('mroz','Głębokość przemarzania',frostOpt,'800')],gen:genTaras},
+plot:{name:'Płot sztachetowy',icon:'<path d="M6 32V10l3-4 3 4v22M17 32V10l3-4 3 4v22M28 32V10l3-4 3 4v22M39 32V10M3 15h40M3 26h40"/>',f:[
+ F('L','Długość płotu','cm',1000,100,5000,10),F('H','Wysokość płotu','cm',150,60,220,5,'od terenu do góry sztachet'),F('rozst','Maks. rozstaw słupów','cm',200,120,300,10),
+ F('slup','Słup – przekrój','mm',90,70,150,5),O('ryg','Liczba rygli',[['2','2'],['3','3']],'2'),F('ry_b','Rygiel – grubość','mm',45,32,70,1),F('ry_h','Rygiel – wysokość','mm',95,70,145,5),
+ F('sz_w','Sztacheta – szerokość','mm',90,40,150,5),F('sz_t','Sztacheta – grubość','mm',20,16,32,1),F('szcz','Odstęp sztachet','mm',40,5,120,1),F('prz','Prześwit od podłoża','cm',5,0,20,1),
+ O('top','Zakończenie sztachet',[['proste','proste'],['szpic','szpic 2×45°']],'szpic'),O('fund','Posadowienie',[['stopy','stopy betonowe + kotwy'],['podm','podmurówka betonowa']],'stopy'),F('podm_h','Wysokość podmurówki nad terenem','cm',30,10,60,5),O('mroz','Głębokość przemarzania',frostOpt,'1000')],gen:genPlot},
+furtka:{name:'Furtka',icon:'<path d="M8 32V6M38 32V6M12 8h22v22H12zM12 11h22M12 27h22M12 27 34 11"/>',f:[
+ F('W','Szerokość skrzydła','cm',100,60,150,5),F('H','Wysokość skrzydła','cm',150,80,200,5),F('prz','Prześwit od podłoża','cm',5,2,15,1),
+ F('dw','Deska – szerokość','mm',90,60,150,5),F('dt','Deska – grubość','mm',22,18,32,1),F('szcz','Odstęp desek','mm',10,0,60,1),
+ F('ry_w','Rygiel / zastrzał – szerokość','mm',95,70,145,5),F('ry_t','Rygiel / zastrzał – grubość','mm',32,22,45,1),O('zaw','Zawiasy po stronie',[['L','lewej (od ulicy)'],['P','prawej (od ulicy)']],'L'),
+ O('slupki','Słupki furtki',YN,'tak'),F('luz','Luz przy słupkach','mm',10,5,20,1),O('mroz','Głębokość przemarzania',frostOpt,'1000')],gen:genFurtka},
+schody:{name:'Schody zewnętrzne',icon:'<path d="M4 32h8v-6h8v-6h8v-6h8V8h6"/>',f:[
+ F('H','Wysokość do pokonania','cm',90,30,300,1),F('B','Szerokość biegu','cm',100,60,200,5),F('h','Docelowa wysokość stopnia','cm',17,14,20,0.5),
+ F('s','Głębokość stopnia (0 = wg wzoru)','cm',0,0,45,1),F('blondel','Długość kroku 2h+s','cm',63,60,66,1,'wzór Blondela'),
+ O('typ','Rodzaj policzków',[['wp','wpuszczane – frezowane wpusty'],['nac','nacinane (sztorcowe zęby)']],'wp'),F('pol_t','Policzek – grubość','mm',50,40,80,1),F('pol_w','Policzek – szerokość','mm',250,195,300,5),
+ F('st_t','Stopnica – grubość','mm',40,32,60,1),F('st_w','Deska stopnicy – szerokość','mm',145,95,200,5),F('nos','Nosek (wysunięcie stopnicy)','mm',25,0,40,1),
+ O('pods','Podstopnice',[['nie','nie'],['tak','tak (tylko nacinane)']],'nie'),O('bal','Balustrada',[['obu','obustronna'],['jedn','jednostronna'],['brak','brak']],'obu'),F('bal_h','Wysokość poręczy','cm',90,80,110,5),O('mroz','Głębokość przemarzania',frostOpt,'800')],gen:genSchody},
+donica:{name:'Donica / grządka',icon:'<path d="M6 12h34v18H6zM6 18h34M6 24h34M10 30v3M36 30v3"/>',f:[
+ F('L','Długość','cm',120,30,400,5),F('W','Szerokość','cm',40,25,150,5),F('H','Wysokość ścianek','cm',40,15,100,1),
+ F('dw','Deska – szerokość','mm',145,90,200,5),F('dt','Deska – grubość','mm',28,18,45,1),F('nogi','Nóżki (wysokość)','cm',0,0,60,1),
+ O('dno','Dno z desek',YN,'tak'),O('wien','Listwa wieńcząca na ucios 45°',YN,'tak'),F('wien_w','Listwa wieńcząca – szerokość','mm',95,70,145,5),O('folia','Folia kubełkowa od środka',YN,'tak')],gen:genDonica},
+lawka:{name:'Ławka ogrodowa',icon:'<path d="M4 20h38M8 20v12M38 20v12M36 20l4-14M6 10h34"/>',f:[
+ F('L','Długość','cm',150,80,300,5),F('Hs','Wysokość siedziska','cm',45,38,50,1),F('d','Głębokość siedziska','cm',42,32,55,1),
+ O('opar','Oparcie',YN,'tak'),F('kat','Kąt oparcia od siedziska','°',105,95,115,1),F('hb','Wysokość oparcia','cm',40,25,55,1),
+ F('noga','Noga – przekrój','mm',70,45,100,5),F('sw','Deska – szerokość','mm',90,70,145,5),F('st','Deska – grubość','mm',28,22,45,1),F('szcz','Szczelina','mm',8,4,15,1)],gen:genLawka},
+stol:{name:'Stół ogrodowy',icon:'<path d="M4 12h38M8 12v20M38 12v20M8 17h30"/>',f:[
+ F('L','Długość blatu','cm',180,80,300,5),F('W','Szerokość blatu','cm',90,60,120,5),F('H','Wysokość stołu','cm',75,60,110,1),
+ F('noga','Noga – przekrój','mm',70,50,120,5),F('osk_t','Oskrzynia – grubość','mm',28,22,45,1),F('osk_h','Oskrzynia – wysokość','mm',120,80,160,5),
+ F('nl','Nawis blatu na końcach','cm',15,0,40,1),F('nb','Nawis blatu z boku','cm',5,0,20,1),F('dw','Deska blatu – szerokość','mm',120,70,200,5),F('dt','Deska blatu – grubość','mm',28,22,45,1),F('szcz','Szczelina','mm',6,0,12,1)],gen:genStol}
+};
+
+/* ---------- ALTANA ---------- */
+function genAltana(P){
+ const W=P.W*10,D=P.D*10,H=P.H*10,ov=P.okap*10,ps=P.slup,ob=P.ocz_b,oh=P.ocz_h,kt=P.kr_b,kh=P.kr_h,sp=P.kr_r*10,span=P.rozst*10,fr=+P.mroz,roof=P.dach;
+ const A=roof==='plaski'?0:rad(P.kat),tA=Math.tan(A),cA=Math.cos(A);
+ const base=P.fund==='podm'?180:100;
+ const Hb=roof==='jedno'?H+(D-ob)*tA:H;
+ const nX=Math.max(2,Math.ceil((W-ps)/span)+1),nZ=Math.max(2,Math.ceil((D-ps)/span)+1);
+ const xs=lin(-W/2+ps/2,W/2-ps/2,nX),zs=lin(-D/2+ps/2,D/2-ps/2,nZ);
+ const posts=[];
+ xs.forEach((x,i)=>{const end=i==0||i==nX-1;posts.push({x,z:zs[nZ-1],top:H-oh,k:end?'c':'fb'});posts.push({x,z:zs[0],top:Hb-oh,k:end?'c':'fb'})});
+ zs.slice(1,-1).forEach(z=>[xs[0],xs[nX-1]].forEach(x=>posts.push({x,z,top:H-oh,k:'s'})));
+ posts.forEach(p=>{const h=p.top-base;wood('Słup','konstrukcja',[p.x,base+h/2,p.z],[ps,h,ps],null,{sec:[ps,ps],L:h+80,e:'90° / 90°',nt:'z czopem 80 mm na głowicy'})});
+ // oczepy
+ [[D/2-ob/2,H,'przód'],[-D/2+ob/2,Hb,'tył']].forEach(([z,t])=>wood('Oczep (płatew) przód / tył','oczepy',[0,t-oh/2,z],[W,oh,ob],null,{sec:[ob,oh],L:W}));
+ const zak=Math.round(ob/3);
+ [-1,1].forEach(sx=>wood('Ściąg boczny (oczep boczny)','oczepy',[sx*(W/2-ob/2),H-oh/2,0],[ob,oh,D-2*ob],null,{sec:[ob,oh],L:D-2*ob+2*zak,nt:`zakład 2×${zak} mm w wręby oczepów`}));
+ op('Słup','Czop na głowicy (czop prosty)',`grub. ${Math.round(ps/3)} mm, szer. ${ps-30} mm, dł. 80 mm`,posts.length);
+ op('Oczep / ściąg','Gniazdo pod czop słupa (dłutowanie / frezarka górnowrzecionowa)',`${Math.round(ps/3)} × ${ps-30} mm, gł. 85 mm`,posts.length);
+ op('Słup + oczep','Otwór na kołek dębowy przez czop (kołkowanie z przesunięciem 2 mm)','Ø16 mm na wylot',posts.length);
+ op('Oczep przód / tył','Wręb pod ściąg boczny (wpust na zakładkę)',`${ob} × ${oh} mm, gł. ${zak} mm`,4);
+ op('Ściąg boczny','Otwór pod śrubę zamka',`Ø13 mm na wylot (śruba M12)`,4);
+ // krokwie
+ const nR=Math.max(2,Math.ceil((W-kt)/sp)+1),rxs=lin(-W/2+kt/2,W/2-kt/2,nR),sa=fmt(deg(A),1);
+ let Lr=0,rise=0,Hk=H+kh,Ls=0,slopes=0,inner=0;
+ if(roof==='dwu'){
+  const tk=40,yb=z=>H+(D/2-Math.abs(z))*tA,z0=tk/2,z1=D/2+ov,hl=z1-z0,zc=(z0+z1)/2;Lr=hl/cA;rise=D/2*tA;inner=(D/2-tk/2)/cA;
+  const yc=yb(zc)+kh/(2*cA);
+  rxs.forEach(x=>[1,-1].forEach(sg=>wood('Krokiew','krokwie',[x,yc,sg*zc],[kt,kh,Lr],[sg*A,0,0],{sec:[kt,kh],L:Lr+20,e:`pion ${sa}° / pion ${sa}°`,nt:'wrąb (siodło) na oczepie'})));
+  const hk=R10(kh/cA+20);wood('Deska kalenicowa','dach',[0,yb(z0)+kh/cA/2,0],[W,hk,tk],null,{sec:[tk,hk],L:W});
+  Hk=yb(0)+kh/cA;Ls=(D/2+ov)/cA;slopes=2;
+  if(P.kat>=25){
+   const yj=H+rise*0.55,zt=D/2-(yj-H-kh/cA)/tA,Lj=2*zt-40;
+   if(Lj>300){rxs.forEach(x=>wood('Jętka (para kleszczy)','krokwie',[x+(x>0?-1:1)*(kt/2+16),yj,0],[32,150,Lj],null,{sec:[32,150],L:Lj,e:`ukos ${sa}° / ukos ${sa}°`}));
+    op('Jętka + krokiew','Otwory pod śruby ściągające',`Ø13 mm, 2 szt. na każdym końcu (M12)`,nR*4);hw('Śruba M12×120 z podkładkami (jętki)',nR*4);
+    calc('Jętka – wysokość nad posadzką',mm(yj),'dołem jętki ok. '+m(yj-75))}
+  }
+  op('Krokiew','Ścięcie górne pionowe (przy kalenicy)',`piła ustawiona na ${sa}° od prostopadłej`,nR*2);
+  op('Krokiew','Ścięcie dolne – okapowe pionowe',`${sa}° od prostopadłej`,nR*2);
+ }else if(roof==='jedno'){
+  const yb=z=>H+(D/2-z)*tA,hl=D+2*ov;Lr=hl/cA;rise=D*tA;inner=(D-ob)/cA;
+  rxs.forEach(x=>wood('Krokiew','krokwie',[x,yb(0)+kh/(2*cA),0],[kt,kh,Lr],[A,0,0],{sec:[kt,kh],L:Lr+20,e:`pion ${sa}° / pion ${sa}°`,nt:'2 wręby: na oczepie przednim i tylnym'}));
+  Hk=yb(-D/2-ov)+kh/cA;Ls=Lr;slopes=1;
+  op('Krokiew','Ścięcia końców pionowe',`${sa}° od prostopadłej`,nR*2);
+ }else{
+  Lr=D+2*ov;inner=D-ob;
+  rxs.forEach(x=>wood('Krokiew (belka pergoli)','krokwie',[x,H+kh/2,0],[kt,kh,Lr],null,{sec:[kt,kh],L:Lr,e:'ozdobne / 90°',nt:'końce wycięte łukiem lub skosem'}));
+  Hk=H+kh;Ls=Lr;slopes=1;
+  op('Krokiew pergoli','Wręb nad oczepem (nacięcie na nakładkę)',`szer. ${ob} mm, gł. ${Math.round(kh/4)} mm`,nR*2);
+ }
+ if(roof!=='plaski'){
+  const seat=Math.min(ob,Math.floor(kh/3/Math.sin(A))),vert=seat*tA,perp=seat*Math.sin(A);
+  op('Krokiew','Wrąb ciesielski (siodło) – trasować kątownikiem',`siodło poziome ${Math.round(seat)} mm, pion ${Math.round(vert)} mm, gł. ⟂ ${Math.round(perp)} mm`,roof==='dwu'?nR*2:nR*2);
+  if(seat<ob)calc('Siodło krokwi',`skrócone do ${Math.round(seat)} mm (oczep ${ob} mm)`,'żeby wrąb nie przekroczył 1/3 wysokości krokwi; krokiew opiera się na zewnętrznej części oczepu');if(seat<60)warn(`Siodło krokwi tylko ${Math.round(seat)} mm – za małe oparcie. Daj wyższą krokiew lub mniejszy kąt.`);
+  calc('Wrąb krokwi',`siodło ${Math.round(seat)} mm · pion ${Math.round(vert)} mm`,`dopuszczalnie ⟂ ≤ h/3 = ${Math.round(kh/3)} mm`);
+ }
+ hw('Wkręt ciesielski 8×200 / łącznik krokwiowy (krokiew–oczep)',(roof==='dwu'?nR*2:nR*2)*1);
+ // pokrycie
+ const Wc=W+2*ov;
+ if(P.pokr!=='brak'){
+  const area=slopes*Wc*Ls/1e6;
+  if(roof==='dwu'){const yt=z=>H+(D/2-Math.abs(z))*tA+kh/cA,zc=(D/2+ov)/2;[1,-1].forEach(sg=>other('Pokrycie dachu','pokrycie','roof',[0,yt(zc)+12.5/cA,sg*zc],[Wc,25,Ls],[sg*A,0,0]))}
+  else if(roof==='jedno'){other('Pokrycie dachu','pokrycie','roof',[0,H+D/2*tA+kh/cA+12.5/cA,0],[Wc,25,Ls],[A,0,0])}
+  else other('Pokrycie dachu','pokrycie','roof',[0,H+kh+12.5,0],[Wc,25,Ls]);
+  if(P.pokr==='desk'){const nb=Math.ceil(Ls/123)*slopes;cut('Deskowanie dachu',25,120,Wc,'90° / 90°','styki desek na krokwiach',nb);
+   calc('Deskowanie',`${nb} desek 25×120 × ${m(Wc)}`,'szczeliny 3 mm, styki na krokwiach');hw('Papa podkładowa (rolka 1×10 m)',area*1.15/8.5,`${fmt(area,1)} m² dachu`);hw('Gont bitumiczny / papa wierzchnia',area*1.1,'m²');hw('Gwoździe ocynk. 3,1×70 (deskowanie)',nb*nR*2/slopes);
+  }else{const st=P.pokr==='laty'?350:600,nb=(Math.ceil(Ls/st)+1)*slopes;cut('Łata',40,60,Wc,'90° / 90°',`rozstaw ${st/10} cm`,nb);
+   calc('Łaty',`${nb} szt. 40×60 co ${st/10} cm`,'');hw(P.pokr==='laty'?'Blachodachówka':'Płyta poliwęglanu komorowego 10 mm',area*1.08,'m²');hw('Wkręty farmerskie z uszczelką',area*8);}
+  kpi('Powierzchnia dachu',fmt(area,1)+' m²');
+ }
+ // miecze
+ if(P.miecz==='tak'){
+  const am=P.miecz_a*10,mb=ps>=120?100:80,La=am*Math.SQRT2;let nm=0;
+  const mx=(p,sx)=>{const yB=p.top,cx=p.x+sx*(ps/2+am/2),cy=yB-am/2;wood('Miecz (zastrzał)','miecze',[cx,cy,p.z],[La,mb,mb],[0,0,sx>0?rad(45):-rad(45)],{sec:[mb,mb],L:La+mb+80,e:'45° / 45°',nt:'czopy 2×40 mm'});nm++};
+  const mz=(p,sz)=>{const yB=H-oh,cz=p.z+sz*(ps/2+am/2),cy=yB-am/2;wood('Miecz (zastrzał)','miecze',[p.x,cy,cz],[mb,mb,La],[sz>0?-rad(45):rad(45),0,0],{sec:[mb,mb],L:La+mb+80,e:'45° / 45°',nt:'czopy 2×40 mm'});nm++};
+  posts.forEach(p=>{if(p.k==='c'){mx(p,-Math.sign(p.x));mz(p,-Math.sign(p.z))}else if(p.k==='fb'){mx(p,1);mx(p,-1)}else{mz(p,1);mz(p,-1)}});
+  op('Miecz','Czop ukośny 45° na obu końcach',`grub. ${Math.round(mb/3)} mm, dł. 40 mm`,nm*2);
+  op('Słup / oczep','Gniazdo ukośne pod czop miecza',`${Math.round(mb/3)} × ${mb-20} mm, gł. 45 mm`,nm*2);
+  op('Miecz','Otwór na kołek dębowy',`Ø16 mm na wylot`,nm*2);hw('Kołek dębowy Ø16×'+(ps+10),nm*2+posts.length);
+  calc('Miecz',`ramię ${cm(am)} · oś ${mm(La)} · kąt 45°`,`${nm} szt.`);
+ }else hw('Kołek dębowy Ø16×'+(ps+10),posts.length);
+ // podłoga
+ if(P.podl==='tak'){
+  const yf=150,bz=D/2-ps-22.5,lgL=D-2*ps-90,nl=Math.max(2,Math.ceil((W-2*ps-45)/500)+1);
+  [-1,1].forEach(s=>wood('Belka podłogi (obwodowa)','podloga',[0,yf+72.5,s*bz],[W-2*ps,145,45],null,{sec:[45,145],L:W-2*ps}));
+  lin(-W/2+ps+22.5,W/2-ps-22.5,nl).forEach(x=>wood('Legar podłogi','podloga',[x,yf+72.5,0],[45,145,lgL],null,{sec:[45,145],L:lgL}));
+  const nd=Math.ceil(D/150);for(let i=0;i<nd;i++)wood('Deska podłogowa','deski',[0,yf+145+14,-D/2+72.5+i*150],[W-10,28,145],null,{sec:[28,145],L:W-10});
+  if(lgL>2500){lin(-W/2+ps+300,W/2-ps-300,Math.max(2,Math.ceil(W/1500))).forEach(x=>conc('Bloczek pod legary (środek)',[x,(yf-400)/2,0],[380,yf+400,240]));calc('Podparcie legarów','w połowie rozpiętości – bloczki','rozpiętość > 2,5 m')}
+  op('Deska podłogowa','Wycięcie wokół słupa (zacięcie piłą + dłuto)',`${ps}×${ps} mm`,posts.length);
+  hw('Wieszak belki 45×145',nl*2);hw('Wkręt tarasowy 5×60',nd*nl*2*1.05);
+  kpi('Podłoga',fmt((W-2*ps)*(D-2*ps)/1e6,1)+' m²');
+ }
+ // fundamenty
+ if(P.fund==='stopy'){const a=Math.max(400,ps+280);posts.forEach(p=>stopa(p.x,p.z,a,fr));
+  calc('Stopa fundamentowa',`${cm(a)} × ${cm(a)} × ${cm(fr+50)}`,'spód poniżej strefy przemarzania, wierzch +5 cm nad terenem; zbrojenie koszem 4Ø10, strzemiona Ø6 co 20 cm');
+  hw(`Kotwa słupa (stopa regulowana lub typ U) ${ps} mm`,posts.length,'osadzić w świeżym betonie, 5–10 cm nad terenem');
+ }else{const wf=300,y=(150-fr)/2,h=fr+150;
+  [-1,1].forEach(s=>conc('Podmurówka (ława + cokół)',[0,y,s*(D/2-ps/2)],[W-ps+wf,h,wf]));
+  [-1,1].forEach(s=>conc('Podmurówka (ława + cokół)',[s*(W/2-ps/2),y,0],[wf,h,D-ps-wf]));
+  calc('Podmurówka',`szer. ${cm(wf)}, od −${cm(fr)} do +15 cm`,'zbrojenie 4Ø12, strzemiona Ø6 co 25 cm; izolacja pozioma pod drewnem');
+  hw(`Kotwa słupa wklejana / typ U ${ps} mm`,posts.length);
+ }
+ hw('Śruba M12 × '+(ps+40)+' z nakrętką (kotwa–słup)',posts.length*2);
+ // obliczenia
+ const spanX=(W-ps)/(nX-1),spanZ=(D-ps)/(nZ-1);
+ calc('Liczba słupów',`${posts.length} szt. (${nX} × ${nZ} po obwodzie)`,`rozstaw ${cm(spanX)} / ${cm(spanZ)}`);
+ if(roof!=='plaski'){calc('Kąt dachu',`${sa}° (spadek ${fmt(tA*100,0)}%)`,'');calc('Wzniesienie dachu',mm(rise),'');}
+ calc('Wysokość całkowita (kalenica)',mm(Hk),'');calc('Krokiew',`${mm(Lr)} (zamówić ${mm(Lr+20)})`,`${roof==='dwu'?nR*2:nR} szt., rozstaw ${cm((W-kt)/(nR-1))}`);
+ if(spanX>oh*16)warn(`Oczep ${ob}×${oh} na rozpiętości ${cm(spanX)} – za słaby (reguła h ≥ L/16). Zwiększ wysokość oczepu do ${R10(spanX/16)} mm albo dodaj słup.`);
+ const lim=roof==='plaski'?kh*20:kh*(P.kat>=25&&roof==='dwu'?30:24);
+ if(inner>lim)warn(`Krokiew ${kt}×${kh} na długości ${m(inner)} – za słaba wg reguły (max ok. ${m(lim)}). Daj wyższą krokiew lub mniejszy rozstaw.`);
+ if(roof!=='plaski'&&P.pokr==='desk'&&P.kat<15)warn('Gont bitumiczny wymaga spadku min. 15°. Przy mniejszym kącie zastosuj papę termozgrzewalną.');
+ if(roof!=='plaski'&&P.pokr==='laty'&&P.kat<14)warn('Blachodachówka wymaga zwykle spadku ≥ 14°. Przy mniejszym kącie wybierz blachę trapezową.');
+ kpi('Wysokość w kalenicy',cm(Hk),true);if(roof!=='plaski')kpi('Kąt / spadek',`${sa}° · ${fmt(tA*100,0)}%`);kpi('Krokiew',mm(Lr));kpi('Słupy',posts.length+' szt.');
+}
+
+/* ---------- TARAS ---------- */
+function genTaras(P){
+ const W=P.W*10,D=P.D*10,Hd=P.Hd*10,bw=P.dw,bt=P.dt,g=P.sz,lb=P.lg_b,lh=P.lg_h,ls=P.lg_r*10,bb=P.bl_b,bh=P.bl_h,bs=P.bl_r*10,psp=P.pd_r*10,sl=P.spadek/100,fr=+P.mroz;
+ const yt=z=>Hd-sl*(z+D/2),ang=Math.atan(sl),dH=sl*D;
+ other('Ściana budynku','ctx','ctx',[0,1500,-D/2-170],[W+1200,3000,300]);
+ const nb=Math.ceil((D+g)/(bw+g)),r0=D-(nb-1)*(bw+g),two=r0<bw*0.5,rip=two?(r0+bw)/2:r0;let zz=-D/2;
+ for(let i=0;i<nb;i++){const edge=i==nb-1||(two&&i==0),w=edge?rip:bw,z=zz+w/2;zz+=w+g;const ripped=edge&&rip<bw-3;
+  wood(ripped?'Deska tarasowa (docinana wzdłuż)':'Deska tarasowa','deski',[0,yt(z)-bt/2,z],[W,bt,w],[ang,0,0],{sec:[bt,ripped?Math.round(rip):bw],L:W,nt:ripped?`z deski ${bw} mm`:''})}
+ const nL=Math.max(2,Math.ceil((W-lb)/ls)+1),lxs=lin(-W/2+lb/2,W/2-lb/2,nL);
+ lxs.forEach(x=>wood('Legar','legary',[x,yt(0)-bt-lh/2,0],[lb,lh,D],[ang,0,0],{sec:[lb,lh],L:D}));
+ const lowB=Hd-dH-bt-lh;const beams=lowB-bh>=110;
+ let nP=0,supSpan,beamSpan=0;
+ const sup=(x,z,top,low)=>{nP++;
+  if(P.fund==='wsp'){conc('Płyta betonowa 40×40×5 na podsypce',[x,-25,z],[400,50,400],'400 × 400 × 50');const h=top-50;if(h>20)other('Wspornik regulowany','podpory','steel',[x,50+h/2,z],[60,h,60]);}
+  else if(P.fund==='bloczki'||low){const t=Math.min(top,240);conc('Bloczek betonowy na podsypce',[x,(t-150)/2,z],[240,t+150,380],'380 × 240 × '+(Math.round(t+150)));const h=top-t;if(h>=60)wood('Słupek','podpory',[x,t+h/2,z],[90,h,90],null,{sec:[90,90],L:h})}
+  else{const h=top-50;if(h>=60){stopa(x,z,300,fr);wood('Słupek','podpory',[x,50+h/2,z],[90,h,90],null,{sec:[90,90],L:h})}else stopa(x,z,300,fr,top-5)}
+ };
+ if(beams){
+  const nB=Math.max(2,Math.ceil((D-bb)/bs)+1),zb=lin(-D/2+bb/2,D/2-bb/2,nB);supSpan=(D-bb)/(nB-1);
+  const nPx=Math.max(2,Math.ceil((W-90)/psp)+1),xs=lin(-W/2+45,W/2-45,nPx);beamSpan=(W-90)/(nPx-1);
+  zb.forEach(z=>{const top=yt(z)-bt-lh;wood('Belka nośna','belki',[0,top-bh/2,z],[W,bh,bb],null,{sec:[bb,bh],L:W});xs.forEach(x=>sup(x,z,top-bh))});
+  hw('Łącznik kątowy 90×90 (legar–belka)',nL*nB*2);hw('Kotwa / łącznik słupka',nP);
+  op('Belka nośna','Wręb pod słupek lub otwory pod kotwę','Ø11 mm, 2 szt. na podporę',nP);
+  calc('Belki nośne',`${nB} szt. ${bb}×${bh}, rozstaw ${cm(supSpan)}`,`podpory co ${cm(beamSpan)}`);
+  if(beamSpan>bh*12)warn(`Belka ${bb}×${bh} na rozpiętości ${cm(beamSpan)} – zagęść podpory do ok. ${cm(bh*12)}.`);
+ }else{
+  const nPz=Math.max(2,Math.ceil((D-200)/psp)+1),zs=lin(-D/2+100,D/2-100,nPz);supSpan=(D-200)/(nPz-1);
+  lxs.forEach(x=>zs.forEach(z=>sup(x,z,yt(z)-bt-lh,true)));
+  calc('Układ','legary bezpośrednio na bloczkach / wspornikach','za mało miejsca na belki nośne – bloczki na zagęszczonej podsypce 15 cm (tłuczeń 0–31,5), geowłóknina pod spodem');hw('Podkładka EPDM pod legar',nP);
+ }
+ if(supSpan>lh*12)warn(`Legar ${lb}×${lh} na rozpiętości ${cm(supSpan)} – za słaby (reguła ok. 12×h = ${cm(lh*12)}). Zagęść podpory/belki lub daj wyższy legar.`);
+ if(ls>bt*18)warn(`Rozstaw legarów ${cm(ls)} za duży dla deski ${bt} mm (max ok. ${cm(bt*18)}).`);
+ const scr=Math.ceil(nb*nL*2*1.05);
+ op('Deska tarasowa','Wiercenie pilotowe + pogłębienie stożkowe','Ø4 mm (2 wkręty na legar, 15–20 mm od krawędzi)',nb*nL*2);
+ op('Deska tarasowa','Zabezpieczenie czół (wosk/impregnat)','po każdym cięciu',nb*2);
+ op('Legar','Taśma bitumiczna/EPDM na wierzch legara','szer. '+(lb+10)+' mm',nL);
+ hw('Wkręt tarasowy A2 5×'+(bt+35),scr,'+5% zapasu');hw('Taśma do legarów',nL*D/1000,'mb');hw('Dystans do szczelin '+g+' mm',4);
+ hw('Olej/impregnat do tarasu',W*D/1e6*0.12*2,'litry, 2 warstwy');
+ calc('Deski',`${nb} rzędów × ${m(W)}`,rip<bw-3?(two?`pierwsza i ostatnia docięte na ${Math.round(rip)} mm (zamiast wąskiego paska)`:`ostatnia docięta na ${Math.round(rip)} mm`):'pełne szerokości');
+ calc('Legary',`${nL} szt. co ${cm((W-lb)/(nL-1))}`,'');calc('Spadek',`${fmt(P.spadek,1)}% = ${mm(dH)} na ${m(D)}`,'od budynku, wzdłuż desek odpływ w szczeliny');
+ calc('Podpory',`${nP} szt.`,beams?'pod belkami nośnymi':'pod legarami');
+ kpi('Powierzchnia',fmt(W*D/1e6,1)+' m²',true);kpi('Spadek',`${fmt(P.spadek,1)}% · ${cm(dH)}`);kpi('Deski',nb+' × '+m(W));kpi('Wkręty',scr+' szt.');
+}
+
+/* ---------- PŁOT ---------- */
+function genPlot(P){
+ const L=P.L*10,H=P.H*10,sp=P.rozst*10,ps=P.slup,rb=P.ry_b,rh=P.ry_h,nr=+P.ryg,sw=P.sz_w,st=P.sz_t,g=P.szcz,cl=P.prz*10,fr=+P.mroz;
+ const nS=Math.max(1,Math.ceil((L-ps)/sp)),xs=lin(-L/2+ps/2,L/2-ps/2,nS+1),a=(L-ps)/nS;
+ let base=100,yb=cl;
+ if(P.fund==='podm'){const hp=P.podm_h*10;conc('Podmurówka (ława + cokół)',[0,(hp-fr)/2,0],[L,fr+hp,200]);base=hp+30;yb=hp+cl;
+  calc('Podmurówka',`dł. ${m(L)}, szer. 20 cm, od −${cm(fr)} do +${cm(hp)}`,'zbrojenie 4Ø10, strzemiona co 25 cm; dylatacja co 6 m');hw('Kotwa słupa wklejana / typ U '+ps+' mm',xs.length);}
+ else{xs.forEach(x=>stopa(x,0,300,fr));hw('Kotwa słupa (typ U) '+ps+' mm',xs.length);}
+ const top=H+50;
+ xs.forEach(x=>wood('Słup płotu','konstrukcja',[x,base+(top-base)/2,0],[ps,top-base,ps],null,{sec:[ps,ps],L:top-base,e:'daszek 2×15° / 90°'}));
+ const ry=nr==2?[yb+180,H-180]:[yb+180,(yb+H)/2,H-180];
+ for(let i=0;i<nS;i++){const xm=(xs[i]+xs[i+1])/2;ry.forEach(y=>wood('Rygiel (żerdź)','rygle',[xm,y,ps/2-rb/2],[a-ps,rh,rb],null,{sec:[rb,rh],L:a-ps+40,nt:'końce w wpustach 2×20 mm'}))}
+ const n=Math.max(2,Math.floor((L+g)/(sw+g))),gA=(L-n*sw)/(n-1),hp=H-yb;
+ for(let i=0;i<n;i++)wood('Sztacheta','sztachety',[-L/2+sw/2+i*(sw+gA),yb+hp/2,ps/2+st/2],[sw,hp,st],null,{sec:[st,sw],L:hp,e:P.top==='szpic'?'szpic 2×45° / 90°':'90° / 90°'});
+ op('Słup','Wpust (gniazdo) pod rygiel – frezarka lub dłuto',`${rb+1} × ${rh+1} mm, gł. 20 mm`,nS*nr*2);
+ op('Słup','Ścięcie głowicy – daszek 2×15° (odpływ wody)','piła ukośnica',xs.length);
+ op('Rygiel','Otwory pod wkręty mocujące w słupie (skośnie)','Ø6 mm, 2 szt. na koniec',nS*nr*2);
+ op('Sztacheta','Wiercenie pilotowe','Ø3 mm, 2 szt. na rygiel',n*nr*2);
+ if(P.top==='szpic')op('Sztacheta','Szpic – 2 cięcia 45°','ukośnica, szablon',n);
+ hw('Wkręt 4×50 ocynk. (sztachety)',n*nr*2*1.05);hw('Wkręt ciesielski 6×100 (rygle)',nS*nr*4);hw('Śruba M10×'+(ps+30)+' (kotwa–słup)',xs.length*2);hw('Kapturek / daszek słupka',xs.length,'opcjonalnie');
+ calc('Przęsła',`${nS} × ${cm(a)} (osiowo)`,`maks. ${cm(sp)}`);calc('Sztachety',`${n} szt. × ${mm(hp)}`,`odstęp rzeczywisty ${fmt(gA,1)} mm (zadany ${g} mm)`);
+ calc('Rygle',`${nr} × ${nS} szt.`,`wysokości osi: ${ry.map(y=>cm(y)).join(', ')}`);
+ if(a-ps>rh*25)warn(`Rygiel ${rb}×${rh} na przęśle ${cm(a-ps)} może się uginać – zmniejsz rozstaw słupów.`);
+ if(Math.abs(gA-g)>g*0.3)warn(`Odstęp sztachet wyszedł ${fmt(gA,1)} mm zamiast ${g} mm – zmień szerokość sztachety albo długość płotu.`);
+ kpi('Przęsła',`${nS} × ${cm(a)}`,true);kpi('Sztachety',n+' szt.');kpi('Odstęp',fmt(gA,1)+' mm');kpi('Słupy',xs.length+' szt.');
+}
+
+/* ---------- FURTKA ---------- */
+function genFurtka(P){
+ const Wg=P.W*10,Hg=P.H*10,cl=P.prz*10,bw=P.dw,bt=P.dt,g=P.szcz,rw=P.ry_w,rt=P.ry_t,mg=P.luz,ps=90,fr=+P.mroz,sgn=P.zaw==='L'?1:-1;
+ const n=Math.max(2,Math.round((Wg+g)/(bw+g))),gA=(Wg-n*bw)/(n-1);
+ for(let i=0;i<n;i++)wood('Deska skrzydła','deski',[-Wg/2+bw/2+i*(bw+gA),cl+Hg/2,bt/2],[bw,Hg,bt],null,{sec:[bt,bw],L:Hg,e:'ścięcie 15° u góry / 90°'});
+ const Lr=Wg-40,y1=cl+150,y2=cl+Hg-150;
+ [y1,y2].forEach(y=>wood('Rygiel skrzydła','rygle',[0,y,-rt/2],[Lr,rw,rt],null,{sec:[rt,rw],L:Lr,e:'fazy 45°'}));
+ const c=(y2-rw/2)-(y1+rw/2),w=Lr-80;let lo=rad(5),hi=rad(85);
+ for(let i=0;i<60;i++){const t=(lo+hi)/2,f=rw/Math.sin(t)+c/Math.tan(t)-w;if(f>0)lo=t;else hi=t}
+ const th=(lo+hi)/2,Lb=c/Math.sin(th);
+ wood('Zastrzał (krzyżulec)','rygle',[0,(y1+y2)/2,-rt/2],[Lb,rw,rt],[0,0,sgn*th],{sec:[rt,rw],L:Lb,e:`ukos ${fmt(deg(th),1)}° / ukos ${fmt(deg(th),1)}°`,nt:'dół przy zawiasach!'});
+ if(P.slupki==='tak'){[-1,1].forEach(s=>{const x=s*(Wg/2+mg+ps/2),h=cl+Hg+100-100;wood('Słupek furtki','konstrukcja',[x,100+h/2,0],[ps,h,ps],null,{sec:[ps,ps],L:h,e:'daszek 2×15° / 90°'});stopa(x,0,350,fr)});hw('Kotwa słupa typ U 90 mm',2);hw('Śruba M10×120',4)}
+ op('Zastrzał','Cięcie końców (oba równoległe)',`kąt do krawędzi ${fmt(deg(th),1)}°, piła na ${fmt(90-deg(th),1)}°`,2);
+ op('Rygle + zastrzał','Opcjonalnie: wręb w ryglu pod czoło zastrzału','gł. 10 mm – zastrzał się nie przesunie',2);
+ op('Deski','Wiercenie pilotowe','Ø3 mm, 2 szt. na każde skrzyżowanie',n*3*2);
+ hw(Hg>1600?'Zawias pasowy 400 mm + hak':'Zawias pasowy 300 mm + hak',Hg>1600?3:2,'od strony '+(sgn>0?'lewej':'prawej'));hw('Zasuwa / zamek furtkowy',1);hw('Wkręt 4×40 ocynk.',n*3*2*1.05);hw('Ogranicznik / odbój',1);
+ calc('Kąt zastrzału',dg(deg(th)),`od poziomu; długość ${mm(Lb)}`);calc('Rozstaw rygli w świetle',mm(c),'');calc('Deski',`${n} szt., odstęp ${fmt(gA,1)} mm`,'');
+ calc('Prześwit w bramie',mm(Wg+2*mg),'światło między słupkami');
+ kpi('Kąt zastrzału',dg(deg(th)),true);kpi('Zastrzał',mm(Lb));kpi('Deski',n+' szt.');kpi('Prześwit',cm(Wg+2*mg));
+}
+
+/* ---------- SCHODY ---------- */
+function genSchody(P){
+ const H=P.H*10,B=P.B*10,bt=P.pol_t,bw=P.pol_w,tt=P.st_t,tw=P.st_w,nos=P.nos,fr=+P.mroz,wp=P.typ==='wp';
+ const n=Math.max(2,Math.round(H/(P.h*10))),h=H/n;let s=P.s>0?P.s*10:P.blondel*10-2*h;s=Math.min(Math.max(s,240),420);
+ const a=Math.atan(h/s),tr=n-1,Lr=tr*s,cA=Math.cos(a),sa=fmt(deg(a),1),zf=k=>Lr/2-(k-1)*s;
+ other('Poziom górny (taras / próg)','ctx','ctx',[0,H/2,-Lr/2-500],[B+600,H,1000]);
+ const xs=wp?[-(B/2-bt/2),B/2-bt/2]:lin(-B/2+bt/2,B/2-bt/2,B<=900?2:B<=1400?3:4);
+ const Lt=wp?B-2*bt+30:B,zoff=wp?nos:0,yoff=wp?50:-tt;
+ const ytl=z=>h*((Lr/2+zoff-z)/s+1)+yoff,zt=-Lr/2,zg=Lr/2+zoff+s*(1+yoff/h),zb=zg-bw/Math.sin(a);
+ const zc=(zt+(zg+zb)/2)/2,yc=ytl(zc)-bw/(2*cA),Lbox=((zg-zt)+(zb-zt))/2/cA,Lc=(zg-zt)/cA;
+ xs.forEach(x=>wood('Policzek','policzki',[x,yc,zc],[bt,bw,Lbox],[a,0,0],{sec:[bt,bw],L:Lc+20,e:`dół poziomo (${sa}°) / góra pion (${fmt(90-deg(a),1)}°)`}));
+ const nbT=Math.ceil((s+nos)/(tw+5));
+ for(let k=1;k<=tr;k++)for(let j=0;j<nbT;j++){const z=zf(k)+nos-tw/2-j*(tw+5);wood('Stopnica (deska)','stopnie',[0,k*h-tt/2,z],[Lt,tt,tw],null,{sec:[tt,tw],L:Lt,nt:wp?'końce we wpustach':''})}
+ if(P.pods==='tak'&&!wp)for(let k=1;k<=tr;k++)wood('Podstopnica','stopnie',[0,(k-1)*h+(h-tt)/2,zf(k)-10],[B,h-tt,20],null,{sec:[20,R10(h-tt)],L:B});
+ const sides=P.bal==='obu'?[-1,1]:P.bal==='jedn'?[1]:[];const hr=P.bal_h*10;
+ sides.forEach(sd=>{const xo=sd*(B/2+35),z1=zf(1)-s/2,z2=zf(tr)-s/2,y1=h+hr,y2=tr*h+hr;
+  wood('Słupek balustrady','balustrada',[xo,y1/2,z1],[70,y1,70],null,{sec:[70,70],L:y1+300,nt:'+30 cm do przykręcenia do policzka'});
+  wood('Słupek balustrady','balustrada',[xo,(y2+(tr-1)*h-300)/2,z2],[70,y2-(tr-1)*h+300,70],null,{sec:[70,70],L:y2-(tr-1)*h+300});
+  const lr=Math.hypot(z1-z2,y2-y1)+200;wood('Poręcz','balustrada',[xo,(y1+y2)/2+22,(z1+z2)/2],[70,45,lr],[a,0,0],{sec:[45,70],L:lr,e:`ukos ${sa}° / ukos ${sa}°`});
+ });
+ if(sides.length){hw('Śruba M10×160 (słupek–policzek)',sides.length*4);op('Słupek balustrady','Otwory pod śruby do policzka','Ø11 mm, 2 szt.',sides.length*2);}
+ conc('Ława fundamentowa pod policzki',[0,-fr/2,(zg+zb)/2],[B+200,fr,Math.max(400,zg-zb+150)]);
+ hw('Kątownik / kotwa policzka do ławy',xs.length*2);hw('Wieszak / kątownik policzka u góry',xs.length*2);
+ if(wp){const nt=n>=5?3:2;
+  op('Policzek','Frezowanie wpustów pod stopnice (frezarka + szablon)',`szer. ${tt+1} mm, gł. 15 mm, dł. ${Math.round(s+nos)} mm`,2*tr);
+  op('Policzek','Otwór na wylot pod ściąg',`Ø11 mm (pręt M10)`,2*nt);hw('Pręt gwintowany M10 × '+(B+60)+' z nakrętkami (ściąg)',nt);
+  hw('Wkręt 6×100 (stopnica w wpuście, od zewnątrz)',tr*nbT*4);
+  if(B>1200)warn('Policzki wpuszczane przy szerokości > 120 cm – dodaj trzeci policzek pod środkiem lub grubsze stopnice.');
+ }else{const d=h*s/Math.hypot(h,s),gard=bw-d;
+  op('Policzek','Trasowanie zębów kątownikiem ciesielskim (stalką)',`ramię krótkie ${Math.round(h)} mm, długie ${Math.round(s)} mm`,xs.length);
+  op('Policzek','Nacięcie wrębu pod stopień (piła + dłuto w narożu)',`gł. ⟂ ${Math.round(d)} mm`,xs.length*tr);
+  calc('Gardło policzka',mm(gard),'min. 100 mm');if(gard<100)warn(`Gardło policzka nacinanego tylko ${Math.round(gard)} mm – weź szerszy policzek (min. ${R10(d+100)} mm) albo policzki wpuszczane.`);
+  hw('Wkręt 6×80 (stopnica–policzek)',tr*nbT*xs.length*2);
+ }
+ op('Policzek','Cięcie dolne poziome i górne pionowe',`dół ${sa}° do krawędzi, góra ${fmt(90-deg(a),1)}°`,xs.length);
+ op('Stopnica','Fazowanie / zaokrąglenie noska','R 3–5 mm',tr*nbT);
+ R.trace={title:'Trasowanie policzka (od przedniej krawędzi 1. stopnicy, w poziomie i od podłoża w pionie)',rows:Array.from({length:tr},(_,i)=>[i+1,mm((i+1)*h),mm(i*s),mm((i+1)*h-tt)])};
+ calc('Liczba podstopni',`${n} × ${fmt(h,1)} mm`,`stopnic: ${tr}`);calc('Głębokość stopnia',mm(s),`+ nosek ${nos} mm`);
+ calc('Długość kroku 2h+s',mm(2*h+s),'wygodnie 600–650 mm');calc('Kąt biegu',sa+'°','zewnętrzne: 25–35°');calc('Długość biegu w rzucie',mm(Lr),'');calc('Policzek',`${mm(Lc)} (zamówić ${mm(Lc+20)})`,`${xs.length} szt.`);
+ if(h>190)warn(`Stopień ${fmt(h,0)} mm za wysoki – dodaj stopień.`);if(h<150)warn(`Stopień ${fmt(h,0)} mm bardzo niski – możesz zmniejszyć liczbę stopni.`);
+ if(2*h+s<600||2*h+s>650)warn(`Długość kroku ${Math.round(2*h+s)} mm poza zakresem 600–650 mm – schody będą niewygodne.`);
+ if(deg(a)>40)warn('Kąt biegu powyżej 40° – to już schody strome, nie do ogrodu.');
+ if(P.pods==='tak'&&wp)warn('Podstopnice dodaję tylko przy policzkach nacinanych.');
+ kpi('Stopnie',`${n} × ${fmt(h,1)} mm`,true);kpi('Głębokość stopnia',mm(s));kpi('Kąt biegu',sa+'°');kpi('Policzek',mm(Lc));
+}
+
+/* ---------- DONICA ---------- */
+function genDonica(P){
+ const L=P.L*10,Wd=P.W*10,Hd=P.H*10,bw=P.dw,bt=P.dt,y0=P.nogi*10,cw=P.wien_w;
+ const nr=Math.max(1,Math.ceil(Hd/bw-0.05)),Hr=nr*bw;
+ for(let k=0;k<nr;k++){const y=y0+bw/2+k*bw;
+  [-1,1].forEach(s=>wood('Deska boczna długa','boki',[0,y,s*(Wd/2-bt/2)],[L,bw,bt],null,{sec:[bt,bw],L}));
+  [-1,1].forEach(s=>wood('Deska boczna krótka','boki',[s*(L/2-bt/2),y,0],[bt,bw,Wd-2*bt],null,{sec:[bt,bw],L:Wd-2*bt}))}
+ const px=L/2-bt-22.5,pz=Wd/2-bt-22.5,ph=Hr+y0-(P.wien==='tak'?0:5);
+ [-1,1].forEach(a=>[-1,1].forEach(b=>wood(y0>0?'Słupek narożny / noga':'Słupek narożny','nogi',[a*px,ph/2,b*pz],[45,ph,45],null,{sec:[45,45],L:ph})));
+ if(P.dno==='tak'){const ll=L-2*bt-90;[-1,1].forEach(s=>wood('Listwa oporowa dna','dno',[0,y0+30,s*(Wd/2-bt-14)],[ll,45,28],null,{sec:[28,45],L:ll}));
+  const nb=Math.max(1,Math.ceil((L-2*bt-4)/(bw+8))),lb=Wd-2*bt-4;
+  lin(-(L/2-bt-bw/2-2),L/2-bt-bw/2-2,nb).forEach(x=>wood('Deska dna','dno',[x,y0+52.5+bt/2,0],[bw,bt,lb],null,{sec:[bt,bw],L:lb,nt:'szczeliny 5–8 mm'}));
+  op('Deska dna','Otwory drenażowe','Ø10 mm, co ok. 15 cm',nb*Math.max(1,Math.floor(lb/150)));op('Deska dna','Wycięcie narożników pod słupki','45×45 mm',4);hw('Wkręt 4×40 (listwy)',ll/150*2);}
+ if(P.wien==='tak'){const yc=y0+Hr+bt/2,ov=20;
+  [-1,1].forEach(s=>wood('Listwa wieńcząca długa','wieniec',[0,yc,s*(Wd/2+ov-cw/2)],[L+2*ov,bt,cw],null,{sec:[bt,cw],L:L+2*ov,e:'45° / 45° (ucios)'}));
+  [-1,1].forEach(s=>wood('Listwa wieńcząca krótka','wieniec',[s*(L/2+ov-cw/2),yc,0],[cw,bt,Wd+2*ov-2*cw],null,{sec:[bt,cw],L:Wd+2*ov,e:'45° / 45° (ucios)'}));
+  op('Listwa wieńcząca','Cięcie na ucios 45° (ukośnica)','narożniki klejone i kołkowane',8);op('Listwa wieńcząca','Fazowanie górnych krawędzi','frez fazujący 45°, 3 mm',4);}
+ const scr=nr*4*2*2;op('Deski boczne','Wiercenie pilotowe + pogłębienie','Ø3 mm, 2 wkręty na koniec deski',scr);
+ hw('Wkręt 4,5×50 ocynk. / nierdzewny',scr*1.05);if(P.folia==='tak')hw('Folia kubełkowa',2*(L+Wd)*Hr/1e6*1.1,'m², wypustkami do drewna, bez dna');hw('Agrowłóknina na dno',(L*Wd)/1e6*1.1,'m²');
+ const vol=(L-2*bt)*(Wd-2*bt)*Hr/1e9;
+ calc('Rzędy desek',`${nr} × ${bw} mm = ${mm(Hr)}`,Hr>Hd+10?`o ${mm(Hr-Hd)} wyżej niż zadano – albo dociąć górną deskę`:'');calc('Wnętrze',`${mm(L-2*bt)} × ${mm(Wd-2*bt)}`,'');
+ calc('Pojemność ziemi',fmt(vol*1000,0)+' l',`ok. ${fmt(vol*1.4*1000,0)} kg mokrej ziemi`);
+ if(y0>0&&vol>0.15)warn('Na nóżkach przy dużej pojemności dodaj ściąg pośrodku dłuższych boków – ziemia mocno rozpycha ścianki.');
+ if(L>1500)warn('Długość > 150 cm: dodaj środkowy słupek i poprzeczny ściąg, inaczej boki się wybrzuszą.');
+ kpi('Wymiar zewnętrzny',`${cm(L)} × ${cm(Wd)} × ${cm(Hr+y0+(P.wien==='tak'?bt:0))}`,true);kpi('Ziemia',fmt(vol*1000,0)+' l');kpi('Rzędy desek',nr+'');
+}
+
+/* ---------- ŁAWKA ---------- */
+function genLawka(P){
+ const L=P.L*10,Hs=P.Hs*10,d=P.d*10,ln=P.noga,sw=P.sw,st=P.st,g=P.szcz;
+ const fx=[-L/2+150,L/2-150];if(L>1600)fx.splice(1,0,0);
+ const zl=d/2-30-ln/2,legH=Hs-st;
+ fx.forEach(x=>{[-1,1].forEach(s=>wood('Noga','nogi',[x,legH/2,s*zl],[ln,legH,ln],null,{sec:[ln,ln],L:legH,nt:'gniazda pod trawers i podnóżek'}));
+  wood('Trawers (wspornik siedziska)','oskrzynia',[x,legH-47.5,0],[45,95,d-60],null,{sec:[45,95],L:d-60,nt:'czopy w nogach'});
+  wood('Podnóżek (ściąg dolny)','oskrzynia',[x,180,0],[45,70,2*zl-ln],null,{sec:[45,70],L:2*zl-ln+60,nt:'czopy 2×30 mm'})});
+ const la=fx[fx.length-1]-fx[0]-ln;
+ [-1,1].forEach(s=>wood('Oskrzynia podłużna','oskrzynia',[0,legH-60,s*(zl-ln/2-14)],[la,95,28],null,{sec:[28,95],L:la,nt:'mocowana kołkami i klejem'}));
+ const n=Math.max(2,Math.floor((d+g)/(sw+g))),gA=(d-n*sw)/(n-1);
+ for(let i=0;i<n;i++)wood('Deska siedziska','siedzisko',[0,Hs-st/2,-d/2+sw/2+i*(sw+gA)],[L,st,sw],null,{sec:[st,sw],L});
+ let nb2=0;
+ if(P.opar==='tak'){const b=rad(P.kat-90),hb=P.hb*10,Ls=(hb+150)/Math.cos(b),S=[-zl-ln/2-35,Hs-150],dir=[Math.cos(b),-Math.sin(b)];
+  fx.forEach(x=>wood('Podpora oparcia','oskrzynia',[x,S[1]+dir[0]*Ls/2,S[0]+dir[1]*Ls/2],[45,Ls,70],[-b,0,0],{sec:[45,70],L:Ls,e:`ukos ${fmt(deg(b),1)}° / ukos ${fmt(deg(b),1)}°`}));
+  nb2=Math.max(2,Math.floor(hb/(sw+40)));for(let j=0;j<nb2;j++){const t=nb2>1?200+j*(Ls-260)/(nb2-1):Ls/2;
+   const c=[S[0]+dir[1]*t+Math.cos(b)*(35+st/2),S[1]+dir[0]*t+Math.sin(b)*(35+st/2)];
+   wood('Deska oparcia','siedzisko',[0,c[1],c[0]],[L,sw,st],[-b,0,0],{sec:[st,sw],L})}
+  op('Podpora oparcia','Cięcie ukośne końców',`${fmt(P.kat-90,1)}° od prostopadłej`,fx.length*2);op('Podpora + noga','Otwory pod śruby',`Ø9 mm, 2 szt. (M8)`,fx.length*2);
+  hw('Śruba zamkowa M8×130 z nakrętką',fx.length*2);calc('Kąt oparcia',`${P.kat}° od siedziska`,`podpora odchylona o ${P.kat-90}° od pionu`);}
+ op('Noga','Gniazdo pod czop trawersu',`15 × 75 mm, gł. ${Math.round(ln*0.6)} mm`,fx.length*2);op('Noga','Gniazdo pod czop podnóżka','15 × 50 mm, gł. 30 mm',fx.length*2);
+ op('Trawers / podnóżek','Czop prosty','grub. 15 mm, odsadzki 15 mm',fx.length*4);op('Noga + czop','Otwór na kołek','Ø10 mm na wylot',fx.length*4);
+ op('Deska siedziska','Wiercenie pilotowe + pogłębienie','Ø4 mm, 2 szt. na trawers',n*fx.length*2);op('Deski','Zaokrąglenie krawędzi','frez R6',n+nb2);
+ hw('Wkręt 5×60 nierdzewny',(n+nb2)*fx.length*2*1.05);hw('Kołek bukowy/dębowy Ø10×'+(ln+10),fx.length*4);hw('Klej D3/D4 do drewna',1,'butelka 0,5 l');
+ calc('Siedzisko',`${n} desek, szczelina ${fmt(gA,1)} mm`,`wys. ${cm(Hs)}, głęb. ${cm(d)}`);calc('Ramy (nogi)',`${fx.length} szt.`,L>1600?'z ramą środkową':'');
+ if(L>1600&&st<32)warn('Ławka > 160 cm z deską 28 mm – rama środkowa dodana, ale rozważ deskę 32–40 mm.');
+ kpi('Wysokość siedziska',cm(Hs),true);kpi('Deski siedziska',n+' szt.');kpi('Ramy',fx.length+'');if(P.opar==='tak')kpi('Kąt oparcia',P.kat+'°');
+}
+
+/* ---------- STÓŁ ---------- */
+function genStol(P){
+ const L=P.L*10,W=P.W*10,H=P.H*10,nl=P.noga,ot=P.osk_t,oh=P.osk_h,ox=P.nl*10,oz=P.nb*10,dw=P.dw,dt=P.dt,g=P.szcz;
+ const legH=H-dt,lx=L/2-ox-nl/2,lz=W/2-oz-nl/2,cz=Math.round(nl*0.55),ct=Math.round(ot/3);
+ [-1,1].forEach(a=>[-1,1].forEach(b=>wood('Noga stołu','nogi',[a*lx,legH/2,b*lz],[nl,legH,nl],null,{sec:[nl,nl],L:legH,nt:'2 gniazda pod czopy oskrzyni'})));
+ const cl=2*lx-nl,cs=2*lz-nl;
+ [-1,1].forEach(s=>wood('Oskrzynia długa','oskrzynia',[0,legH-oh/2,s*(lz+nl/2-ot/2-10)],[cl,oh,ot],null,{sec:[ot,oh],L:cl+2*cz,nt:`czopy 2×${cz} mm`}));
+ [-1,1].forEach(s=>wood('Oskrzynia krótka','oskrzynia',[s*(lx+nl/2-ot/2-10),legH-oh/2,0],[ot,oh,cs],null,{sec:[ot,oh],L:cs+2*cz,nt:`czopy 2×${cz} mm`}));
+ let n=Math.round((W+g)/(dw+g)),gA=(W-n*dw)/(n-1);if(gA<1){n--;gA=(W-n*dw)/(n-1)}
+ for(let i=0;i<n;i++)wood('Deska blatu','blat',[0,H-dt/2,-W/2+dw/2+i*(dw+gA)],[L,dt,dw],null,{sec:[dt,dw],L});
+ const nc=L>1400?3:2;lin(-lx/2,lx/2,nc).forEach(x=>wood('Listwa poprzeczna pod blatem','oskrzynia',[x,legH-22.5,0],[45,45,cs-2*ot],null,{sec:[45,45],L:cs-2*ot,nt:'otwory owalne (praca drewna)'}));
+ op('Noga','Gniazdo pod czop oskrzyni (dłuto / frezarka)',`${ct} × ${oh-30} × ${cz+3} mm`,8);op('Oskrzynia','Czop prosty z odsadzkami',`grub. ${ct} mm, wys. ${oh-30} mm, dł. ${cz} mm, końce czopów ścięte 45° na styku`,8);
+ op('Noga + czop','Kołkowanie z przesunięciem (zaciąg)','Ø10 mm, przesunięcie 1,5 mm',8);op('Listwa poprzeczna','Otwory owalne pod wkręty blatu','6 × 12 mm',nc*n);
+ op('Blat','Fazowanie / zaokrąglenie krawędzi','frez R6',2);op('Noga','Faza na stopce (nie chłonie wody)','3 mm',4);
+ hw('Wkręt 5×60 nierdzewny (blat)',nc*n*1.05);hw('Kołek dębowy Ø10×'+(nl+10),8);hw('Klej D3/D4',1);hw('Podkładki/stopki pod nogi',4,'opcjonalnie');
+ calc('Blat',`${n} desek ${dt}×${dw}, szczelina ${fmt(gA,1)} mm`,`${cm(L)} × ${cm(W)}`);calc('Rozstaw nóg',`${cm(2*lx+nl)} × ${cm(2*lz+nl)}`,'po zewnętrznych krawędziach');
+ calc('Prześwit pod oskrzynią',cm(legH-oh),'na kolana min. 60 cm');if(legH-oh<600)warn('Pod oskrzynią mniej niż 60 cm – obniż oskrzynię lub podnieś stół.');
+ if(cl>1600&&oh<120)warn('Długa oskrzynia – daj co najmniej 120 mm wysokości, żeby blat się nie uginał.');
+ kpi('Blat',`${cm(L)} × ${cm(W)}`,true);kpi('Wysokość',cm(H));kpi('Deski blatu',n+'');kpi('Czopy',8+'');
+}
+
+/* ---------- optymalizacja zamówienia ---------- */
+function order(cuts,set){
+ const stocks=String(set.stocks).split(/[;\s]+/).map(x=>Math.round(parseFloat(x.replace(',','.'))*1000)).filter(x=>x>200).sort((a,b)=>a-b);
+ if(!stocks.length)stocks.push(6000);const maxS=stocks[stocks.length-1],kerf=+set.kerf||0,by={},rows=[];let vol=0;
+ for(const c of Object.values(cuts)){const k=c.a+'×'+c.b;let split=1,L=c.L;if(L>maxS){split=Math.ceil(L/(maxS-60));L=Math.ceil(L/split)+60;warn(`${c.n} (${fmt(c.L)} mm) dłuższy niż ${fmt(maxS)} mm – dzielony na ${split} części ze stykiem na podporze (zamek ukośny lub nakładka).`)}
+  (by[k]??=[]).push(...Array(c.q*split).fill(L))}
+ for(const [k,ps] of Object.entries(by)){ps.sort((a,b)=>b-a);const bins=[];
+  for(const p of ps){let best=null;for(const b of bins){const r=maxS-b.u-p-kerf;if(r>=0&&(!best||r<maxS-best.u-p-kerf))best=b}if(best)best.u+=p+kerf;else bins.push({u:p})}
+  const cnt={};let tot=0,use=0;for(const b of bins){const s=stocks.find(x=>x>=b.u)||maxS;cnt[s]=(cnt[s]||0)+1;tot+=s;use+=b.u}
+  const [a,b]=k.split('×').map(Number);vol+=a*b*tot/1e9;
+  rows.push([k,Object.entries(cnt).sort((x,y)=>y[0]-x[0]).map(([s,q])=>`${q} × ${fmt(s/1000,1)} m`).join(', '),fmt(tot/1000,1)+' m',fmt(a*b*tot/1e9,3),fmt(100-use/tot*100,0)+'%'])}
+ return {rows,vol};
+}
+
+/* ---------- stan ---------- */
+const DEFSET={price:2400,bag:19,kerf:4,stocks:'2,5; 3; 4; 4,5; 5; 6'};
+let S={type:'altana',params:{},settings:{...DEFSET},view:{tab:'3d',fund:true,roof:true,ctx:true,ground:true},photos:[],chat:[]};
+const P=()=>S.params[S.type];
+function defaults(t){const o={};TYPES[t].f.forEach(f=>o[f.id]=f.v);return o}
+function ensure(){for(const t in TYPES){S.params[t]={...defaults(t),...(S.params[t]||{})}}S.settings={...DEFSET,...S.settings};S.view={tab:'3d',fund:true,roof:true,ctx:true,ground:true,...S.view};S.photos=S.photos||[];S.chat=S.chat||[]}
+function save(){try{localStorage.setItem('stolarz-v1',JSON.stringify(S))}catch(e){try{localStorage.setItem('stolarz-v1',JSON.stringify({...S,photos:[]}))}catch(e2){}}}
+
+/* ---------- UI: typy i formularz ---------- */
+function renderTypes(){$('types').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===S.type}"><svg viewBox="0 0 46 36" aria-hidden="true">${t.icon}</svg>${t.name}</button>`).join('')}
+function renderForm(){const t=TYPES[S.type],p=P();$('ftitle').textContent=t.name;
+ $('fields').innerHTML=t.f.map(f=>`<div class="f"><label for="f-${f.id}">${f.l}${f.h?`<small>${f.h}</small>`:''}</label>`+(f.o?`<select id="f-${f.id}" data-k="${f.id}">${f.o.map(([v,l])=>`<option value="${v}"${String(p[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>`:`<div class="in"><input id="f-${f.id}" data-k="${f.id}" type="number" inputmode="decimal" min="${f.min}" max="${f.max}" step="${f.st}" value="${esc(p[f.id])}"><span>${f.u}</span></div>`)+'</div>').join('')}
+function renderSettings(){$('s-stocks').value=S.settings.stocks;$('s-kerf').value=S.settings.kerf;$('s-price').value=S.settings.price;$('s-bag').value=S.settings.bag}
+
+/* ---------- obliczenia + render ---------- */
+let OUT=null;
+function run(fit){reset();const t=TYPES[S.type],p={...P()};t.f.forEach(f=>{if(!f.o){let v=parseFloat(String(p[f.id]).replace(',','.'));if(!isFinite(v))v=f.v;p[f.id]=Math.min(Math.max(v,f.min),f.max)}});
+ try{t.gen(p)}catch(e){console.error(e);warn('Błąd obliczeń: '+e.message)}
+ const ord=order(R.cuts,S.settings);let wv=0;Object.values(R.cuts).forEach(c=>wv+=c.a*c.b*c.L*c.q/1e9);
+ const cv=Object.values(R.fnd).reduce((s,f)=>s+f.v,0),bags=Math.ceil(cv*1000/12*1.05);
+ R.kpi.push(['Drewno netto / do zakupu',`${fmt(wv,2)} / ${fmt(ord.vol,2)} m³`]);
+ if(cv>0)R.kpi.push(['Beton',`${fmt(cv,2)} m³ · ${bags} worków`]);
+ const cost=ord.vol*S.settings.price+(cv>0?(cv>0.4?cv*480:bags*S.settings.bag):0);R.kpi.push(['Koszt orientacyjny',fmt(Math.round(cost/10)*10)+' zł']);
+ if(cv>0){calc('Beton razem',`${fmt(cv,2)} m³ (C16/20 – C20/25)`,`gotowa mieszanka: ${bags} worków 25 kg (≈12 l z worka)`);
+  if(cv>0.3)calc('Beton z betoniarki (na 1 m³ ≈ 300 kg cementu, 0,5 m³ piasku, 0,8 m³ żwiru)',`cement ${Math.ceil(cv*300/25)} worków 25 kg, piasek ${fmt(cv*0.5,2)} m³, żwir ${fmt(cv*0.8,2)} m³`,cv>1?'przy > 1 m³ taniej zamówić betonowóz':'')}
+ OUT={ord,wv,cv,bags};renderOut();build3D(fit);if(S.view.tab!=='3d')draw2D();save();
+}
+const tbl=(head,rows,cls='',num=[])=>`<div class="scroll"><table class="${cls}"><thead><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'n':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function cutRows(){return Object.values(R.cuts).sort((a,b)=>a.n.localeCompare(b.n,'pl')||b.L-a.L).map((c,i)=>[i+1,c.n,`${c.a} × ${c.b}`,fmt(c.L),c.q,c.e,c.nt,fmt(c.a*c.b*c.L*c.q/1e9,3)])}
+function sections(){
+ const fr=Object.values(R.fnd).map(f=>[f.n,f.d,f.q,fmt(f.v,3)+' m³']);
+ return{
+  cut:tbl(['Lp','Element','Przekrój [mm]','Długość [mm]','Szt.','Cięcie końców','Uwagi','m³'],cutRows(),'stack',[0,3,4,7]),
+  order:tbl(['Przekrój [mm]','Do zamówienia','Razem','m³','Odpad'],OUT.ord.rows,'',[2,3,4]),
+  ops:R.ops.length?tbl(['Element','Operacja','Wymiary / narzędzie','Szt.'],R.ops,'stack',[3]):'<p class="note">Brak operacji specjalnych.</p>',
+  trace:R.trace?`<h3 style="margin-top:20px">${esc(R.trace.title)}</h3>`+tbl(['Stopień','Wierzch stopnicy od podłoża','Przednia krawędź od 1. stopnicy','Wrąb / wpust – dolna krawędź'],R.trace.rows,'',[0,1,2,3]):'',
+  fnd:fr.length?tbl(['Element','Wymiary [mm] (szer. × dł. × wys.)','Szt.','Objętość'],fr,'stack',[2,3]):'<p class="note">Ta konstrukcja nie wymaga fundamentów – postaw ją na utwardzonym, równym podłożu (płyty, kostka, żwir).</p>',
+  hw:tbl(['Łącznik / materiał','Ilość','Uwagi'],R.hw,'stack',[1]),
+  calc:tbl(['Wielkość','Wynik','Uwagi'],R.calc,'stack'),
+  kpi:R.kpi.map(([l,v,h])=>`<div class="kpi${h?' hot':''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(''),
+  warn:R.warn.map(w=>`<li>${esc(w)}</li>`).join('')
+ }}
+function renderOut(){const s=sections();$('kpis').innerHTML=s.kpi;$('warn').innerHTML=s.warn;$('tCut').innerHTML=s.cut;$('tOrder').innerHTML=s.order;$('tOps').innerHTML=s.ops;$('tTrace').innerHTML=s.trace;$('tFnd').innerHTML=s.fnd;$('tHw').innerHTML=s.hw;$('tCalc').innerHTML=s.calc}
+
+/* ---------- geometria wspólna ---------- */
+function rotv(v,r){let [x,y,z]=v;const [a,b,c]=r;
+ let cx=Math.cos(c),sx=Math.sin(c);[x,y]=[x*cx-y*sx,x*sx+y*cx];
+ cx=Math.cos(b);sx=Math.sin(b);[x,z]=[x*cx+z*sx,-x*sx+z*cx];
+ cx=Math.cos(a);sx=Math.sin(a);[y,z]=[y*cx-z*sx,y*sx+z*cx];return[x,y,z]}
+function corners(p){const o=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const v=rotv([i*p.s[0]/2,j*p.s[1]/2,k*p.s[2]/2],p.r);o.push([v[0]+p.p[0],v[1]+p.p[1],v[2]+p.p[2]])}return o}
+const visible=p=>!(p.m==='conc'&&!S.view.fund)&&!(p.m==='roof'&&!S.view.roof)&&!(p.m==='ctx'&&!S.view.ctx);
+
+/* ---------- 3D ---------- */
+const T={};const COL={konstrukcja:'#c48a4c',oczepy:'#b5783c',krokwie:'#d39c5c',miecze:'#a86e36',dach:'#b07a44',deski:'#ddb47c',legary:'#b98049',belki:'#a8733f',podpory:'#9c6a3a',rygle:'#bf8650',sztachety:'#e2bc89',stopnie:'#d9a868',policzki:'#b27a43',balustrada:'#c4915a',boki:'#cf9a5e',dno:'#b98a55',wieniec:'#a5703c',nogi:'#a96f39',siedzisko:'#d8aa70',blat:'#d6a66c',oskrzynia:'#b88047',podloga:'#b98049'};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+function init3D(){const el=$('v3d');if(!window.THREE){el.innerHTML='<p class="note" style="padding:20px">Nie udało się wczytać biblioteki 3D. Rzuty 2D działają dalej.</p>';return}
+ try{T.r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){el.innerHTML='<p class="note" style="padding:20px">Ta przeglądarka nie obsługuje WebGL. Użyj rzutów 2D.</p>';return}
+ T.r.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(T.r.domElement);
+ T.s=new THREE.Scene();T.c=new THREE.PerspectiveCamera(38,1,20,300000);
+ T.s.add(new THREE.HemisphereLight(0xffffff,0x7a6a55,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(6000,10000,7000);T.s.add(dl);
+ T.g=new THREE.Group();T.s.add(T.g);T.mats={};T.line=new THREE.LineBasicMaterial({color:0x3b2a18,transparent:true,opacity:.45});
+ T.hl=new THREE.MeshLambertMaterial({color:0xc4321c});
+ if(THREE.OrbitControls){T.ctl=new THREE.OrbitControls(T.c,T.r.domElement);T.ctl.enableDamping=true;T.ctl.dampingFactor=.12}
+ const ro3=new ResizeObserver(size3D);ro3.observe(el);
+ let down=null;T.r.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ T.r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;pick(e)});
+ const tick=()=>{requestAnimationFrame(tick);if(S.view.tab!=='3d')return;T.ctl&&T.ctl.update();T.r.render(T.s,T.c)};tick();
+}
+function size3D(){if(!T.r)return;const el=$('v3d'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;T.r.setSize(w,h);T.c.aspect=w/h;T.c.updateProjectionMatrix()}
+function mat(p){const k=p.m+'|'+p.g;if(T.mats[k])return T.mats[k];let o;
+ if(p.m==='conc')o={color:0x9b9a94};else if(p.m==='roof')o={color:0x9a4a33,transparent:true,opacity:.78};else if(p.m==='steel')o={color:0x6b7280};else if(p.m==='ctx')o={color:0xd8d4cc,transparent:true,opacity:.45};else o={color:new THREE.Color(COL[p.g]||'#c8955a')};
+ return T.mats[k]=new THREE.MeshLambertMaterial(o)}
+function build3D(fit){if(!T.r)return;T.sel=null;$('pick').style.display='none';
+ while(T.g.children.length){const c=T.g.children.pop();c.geometry&&c.geometry.dispose();c.children.forEach(x=>x.geometry&&x.geometry.dispose())}
+ const box=new THREE.Box3();
+ R.parts.forEach((p,i)=>{if(!visible(p))return;const geo=new THREE.BoxGeometry(...p.s);const me=new THREE.Mesh(geo,mat(p));me.position.set(...p.p);me.rotation.set(...p.r);me.userData.i=i;
+  if(p.m!=='ctx'&&p.m!=='roof')me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),T.line));T.g.add(me);if(p.m!=='ctx'){me.updateMatrixWorld();box.expandByObject(me)}});
+ if(box.isEmpty())box.set(new THREE.Vector3(-500,0,-500),new THREE.Vector3(500,500,500));
+ const sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),span=Math.max(sz.x,sz.z,sz.y,800);
+ if(S.view.ground){const gg=new THREE.PlaneGeometry(span*3,span*3);const gm=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:0x8c9a6a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));gm.rotation.x=-Math.PI/2;gm.position.set(ct.x,-1,ct.z);T.g.add(gm);
+  const gs=Math.ceil(span*3/1000);const gh=new THREE.GridHelper(gs*1000,gs,0x6f7a55,0x9aa47f);gh.position.set(ct.x,0,ct.z);gh.material.transparent=true;gh.material.opacity=.35;T.g.add(gh)}
+ T.s.background=new THREE.Color(isDark()?0x1d1915:0xf4efe7);
+ T.box={ct,span};if(fit||!T.fitted){fitCam();T.fitted=true}}
+function fitCam(){if(!T.box)return;const {ct,span}=T.box;T.c.position.set(ct.x+span*1.05,ct.y+span*.75,ct.z+span*1.35);if(T.ctl){T.ctl.target.copy(ct);T.ctl.update()}else T.c.lookAt(ct)}
+function pick(e){const rc=new THREE.Raycaster(),r=T.r.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v,T.c);
+ const hit=rc.intersectObjects(T.g.children.filter(c=>c.userData.i!==undefined&&R.parts[c.userData.i].m!=='ctx'),false)[0];
+ if(T.sel){T.sel.material=T.sel.userData.m;T.sel=null}const box=$('pick');if(!hit){box.style.display='none';return}
+ const me=hit.object,p=R.parts[me.userData.i];me.userData.m=me.material;me.material=T.hl;T.sel=me;
+ box.textContent=`${p.n} · bryła ${p.s.map(x=>Math.round(x)).join(' × ')} mm`+(p.c?` · cięcie ${Math.min(...p.c.sec)}×${Math.max(...p.c.sec)}, dł. ${fmt(Math.round(p.c.L))} mm, ${p.c.e||'90° / 90°'}`:'');box.style.display='block'}
+
+/* ---------- rzuty 2D (SVG) ---------- */
+const VIEWS={front:['Rzut z przodu',p=>[p[0],-p[1],p[2]]],side:['Rzut z boku',p=>[-p[2],-p[1],p[0]]],top:['Rzut z góry',p=>[p[0],p[2],p[1]]]};
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function svgView(v,W=1200,H=800){const [title,pr]=VIEWS[v];const items=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ax0=1e9,ax1=-1e9,ay0=1e9,ay1=-1e9;
+ R.parts.forEach(p=>{if(!visible(p))return;const pts=corners(p).map(pr);const d=pts.reduce((s,q)=>s+q[2],0)/8;const h=hull(pts.map(q=>[q[0],q[1]]));items.push({p,h,d});
+  if(p.m==='ctx')return;pts.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);if(p.m!=='conc'){ax0=Math.min(ax0,q[0]);ax1=Math.max(ax1,q[0]);ay0=Math.min(ay0,q[1]);ay1=Math.max(ay1,q[1])}})});
+ if(x0>x1)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/></svg>`;if(ax0>ax1){ax0=x0;ax1=x1;ay0=y0;ay1=y1}
+ const pad=110,sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H-(y1-y0)*sc)/2-y0*sc;
+ const X=x=>x*sc+ox,Y=y=>y*sc+oy;items.sort((a,b)=>a.d-b.d);
+ const fill={wood:'#efd2a6',conc:'url(#hat)',roof:'rgba(201,112,85,.6)',steel:'#aab2bc',ctx:'#e4e1db'},stroke={wood:'#4e3519',conc:'#555',roof:'#7a3220',steel:'#444',ctx:'#bbb'};
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Barlow, Arial, sans-serif"><defs><pattern id="hat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#d9d7d1"/><line x1="0" y1="0" x2="0" y2="10" stroke="#8d8b85" stroke-width="2"/></pattern><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 2 10 5 0 8z" fill="#c4321c"/></marker></defs><rect width="${W}" height="${H}" fill="#fff"/>`;
+ if(v!=='top')s+=`<rect x="0" y="${Y(0)}" width="${W}" height="${Math.max(0,H-Y(0))}" fill="#efe9dc"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#6b5a3a" stroke-width="2"/><text x="10" y="${Y(0)-6}" font-size="14" fill="#6b5a3a">±0,00 teren</text>`;
+ items.forEach(({p,h})=>{s+=`<polygon points="${h.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}" fill="${fill[p.m]}" stroke="${stroke[p.m]}" stroke-width="${p.m==='ctx'?1:1.2}"${p.m==='conc'&&v!=='top'?' stroke-dasharray="6 4"':''}/>`});
+ const dim=(xa,ya,xb,yb,t,off,vert)=>{const a=vert?[X(xa)+off,Y(ya)]:[X(xa),Y(ya)+off],b=vert?[X(xb)+off,Y(yb)]:[X(xb),Y(yb)+off];
+  s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#c4321c" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+  s+=vert?`<line x1="${X(xa)}" y1="${a[1]}" x2="${a[0]+Math.sign(off)*6}" y2="${a[1]}" stroke="#c4321c" stroke-width=".8"/><line x1="${X(xb)}" y1="${b[1]}" x2="${b[0]+Math.sign(off)*6}" y2="${b[1]}" stroke="#c4321c" stroke-width=".8"/><text x="${a[0]+Math.sign(off)*14}" y="${(a[1]+b[1])/2}" font-size="17" fill="#c4321c" transform="rotate(-90 ${a[0]+Math.sign(off)*14} ${(a[1]+b[1])/2})" text-anchor="middle" dy="${off>0?12:0}">${t}</text>`
+   :`<line x1="${a[0]}" y1="${Y(ya)}" x2="${a[0]}" y2="${a[1]+6}" stroke="#c4321c" stroke-width=".8"/><line x1="${b[0]}" y1="${Y(yb)}" x2="${b[0]}" y2="${b[1]+6}" stroke="#c4321c" stroke-width=".8"/><text x="${(a[0]+b[0])/2}" y="${a[1]-6}" font-size="17" fill="#c4321c" text-anchor="middle">${t}</text>`};
+ if(v==='top'){dim(ax0,ay1,ax1,ay1,fmt(Math.round(ax1-ax0))+' mm',40,false);dim(ax1,ay0,ax1,ay1,fmt(Math.round(ay1-ay0))+' mm',45,true)}
+ else{const below=Math.max(0,y1);dim(ax0,0,ax1,0,fmt(Math.round(ax1-ax0))+' mm',(Y(below)-Y(0))+40,false);dim(ax1,0,ax1,ay0,fmt(Math.round(-ay0))+' mm',45,true);if(y1>1)dim(x0,0,x0,y1,'−'+fmt(Math.round(y1))+' mm',-45,true)}
+ const ext=Math.max(x1-x0,y1-y0),N=[5,10,15,20,25,50,75,100,150,200].find(n=>ext/n<=180)||250;
+ s+=`<text x="16" y="30" font-size="24" font-weight="700" fill="#1f1a14">${title}</text><text x="16" y="54" font-size="15" fill="#6b6155">${esc(TYPES[S.type].name)} · wymiary w mm · skala ok. 1:${N} na A4</text></svg>`;return s}
+function draw2D(){const el=$('v2d');if(!el.clientWidth)return;el.innerHTML=svgView(S.view.tab,1200,Math.round(1200*el.clientHeight/el.clientWidth))}
+function setTab(t){S.view.tab=t;document.querySelectorAll('.tabs [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('v3d').style.display=t==='3d'?'':'none';$('v2d').style.display=t==='3d'?'none':'block';$('fit').hidden=t!=='3d';$('pick').style.display='none';if(t==='3d')size3D();else draw2D();save()}
+
+/* ---------- zdjęcia ---------- */
+function renderPhotos(){$('photos').innerHTML=S.photos.map((p,i)=>`<figure><img src="${esc(p.src)}" alt="${esc(p.cap||'zdjęcie '+(i+1))}"><button data-del="${i}" aria-label="Usuń zdjęcie">×</button><input data-cap="${i}" value="${esc(p.cap)}" placeholder="podpis" aria-label="Podpis zdjęcia ${i+1}"></figure>`).join('');$('aiPhoto').hidden=!(AI.sample&&AI.img&&S.photos.length)}
+function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
+const toBlob=d=>{const [h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5).split(';')[0]})};
+
+/* ---------- PDF ---------- */
+const svgPng=(svg,w,h)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);ok(c.toDataURL('image/png'))};im.onerror=()=>ok('');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+async function buildPDF(){
+ let img3='';if(T.r){const prev=S.view.tab;if(prev!=='3d'){$('v3d').style.display='';size3D()}T.ctl&&T.ctl.update();T.r.render(T.s,T.c);img3=T.r.domElement.toDataURL('image/jpeg',.9);if(prev!=='3d')$('v3d').style.display='none'}
+ const views=[];for(const v of['front','side','top'])views.push(await svgPng(svgView(v,1400,900),1400,900));
+ const s=sections(),t=TYPES[S.type],p=P(),d=new Date();
+ const params=t.f.map(f=>[f.l,f.o?(f.o.find(o=>o[0]===String(p[f.id]))||[,''])[1]:`${p[f.id]} ${f.u}`]);
+ const r=$('report');
+ r.innerHTML=`<div style="padding:28px 34px">
+  <div class="brk"><h1>${esc(t.name)} – projekt wykonawczy</h1><p style="color:#555">Pomocnik stolarski · ${d.toLocaleDateString('pl-PL')} · wymiary w mm, jeśli nie podano inaczej</p>
+  <div class="kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${s.kpi}</div>
+  ${img3?`<img src="${img3}" style="border:1px solid #ddd;border-radius:6px">`:''}</div>
+  ${s.warn?`<div class="brk"><h2>Uwagi do sprawdzenia</h2><ul>${s.warn}</ul></div>`:''}
+  <div class="brk"><h2>Parametry projektu</h2></div>${tbl(['Parametr','Wartość'],params)}
+  ${S.photos.length?`<div class="brk"><h2>Zdjęcia</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${S.photos.map(ph=>`<figure style="margin:0"><img src="${esc(ph.src)}" style="width:100%;max-height:300px;object-fit:contain;background:#f4f4f4"><figcaption style="font-size:12px;color:#555">${esc(ph.cap)}</figcaption></figure>`).join('')}</div></div>`:''}
+  ${views.map(v=>v?`<div class="brk" style="margin-top:12px"><img src="${v}" style="border:1px solid #ddd"></div>`:'').join('')}
+  <div class="brk"><h2>Lista cięć</h2></div>${s.cut}
+  <div class="brk"><h2>Zamówienie tarcicy</h2></div>${s.order}
+  <div class="brk"><h2>Obróbka</h2></div>${s.ops}${s.trace}
+  <div class="brk"><h2>Fundamenty i podpory</h2></div>${s.fnd}
+  <div class="brk"><h2>Łączniki i okucia</h2></div>${s.hw}
+  <div class="brk"><h2>Obliczenia i kontrola</h2></div>${s.calc}
+  <p class="brk" style="color:#555;margin-top:14px">Wymiarowanie orientacyjne wg reguł ciesielskich dla drewna C24. Większe obiekty i dachy pod śnieg – skonsultuj z konstruktorem.</p></div>`;
+ r.querySelectorAll('table').forEach(x=>x.classList.remove('stack'));
+ await Promise.all([...r.querySelectorAll('img')].map(i=>i.complete?1:new Promise(ok=>{i.onload=i.onerror=ok})));
+ const SC=2,cv=await html2canvas(r,{scale:SC,backgroundColor:'#ffffff',logging:false});
+ const top0=r.getBoundingClientRect().top,br=[...r.querySelectorAll('tr,.brk,li')].map(e=>{const b=e.getBoundingClientRect();return[(b.top-top0)*SC,(b.bottom-top0)*SC]});
+ const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),pw=210,ph=297,pxmm=cv.width/pw,pageH=Math.floor((ph-8)*pxmm);
+ let y=0;const pages=[];
+ while(y<cv.height-4){let lim=y+pageH;if(lim<cv.height){let best=y;br.forEach(([a,b])=>{if(b<=lim&&b>best)best=b;if(a<=lim&&a>y+50&&b>lim&&a>best)best=a});if(best>y+pageH*.4)lim=best}lim=Math.min(lim,cv.height);pages.push([y,lim]);y=lim}
+ pages.forEach(([a,b],i)=>{const c=document.createElement('canvas');c.width=cv.width;c.height=b-a;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,a,cv.width,b-a,0,0,cv.width,b-a);
+  if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,pw,(b-a)/pxmm);pdf.setFontSize(8);pdf.setTextColor(120);pdf.text(`${i+1} / ${pages.length}`,pw-14,ph-4)});
+ r.innerHTML='';return {pdf,pages:pages.length};
+}
+async function makePDF(){
+ if(!window.jspdf||!window.html2canvas)return toast('Biblioteki PDF nie wczytały się – odśwież stronę.');
+ if(!AI.dl)return toast('Zapis plików nie jest dostępny w tym widoku. Otwórz stronę w claude.ai w przeglądarce.');
+ const btn=$('pdf');btn.disabled=true;btn.textContent='Przygotowuję…';
+ try{const {pdf}=await buildPDF();const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  await AI.dl.save({filename:`projekt-${S.type}-${ds}.pdf`,data:pdf.output('arraybuffer')});toast('PDF zapisany.')}
+ catch(e){if(e?.code==='declined')toast('Zapis anulowany.');else{console.error(e);toast('Nie udało się zapisać PDF: '+(e?.message||e?.code||e))}}
+ finally{btn.disabled=false;btn.textContent='Zapisz PDF';$('report').innerHTML=''}
+}
+window.__stolarz={buildPDF,run:()=>run(true),S:()=>S,setType:t=>{S.type=t;renderTypes();renderForm();run(true)},R:()=>R};
+
+/* ---------- asystent (Claude) ---------- */
+const AI={sample:null,img:false,dl:null,busy:false};
+function context(){const t=TYPES[S.type],p=P();
+ return `Projekt: ${t.name}\nParametry: ${t.f.map(f=>`${f.l}=${f.o?(f.o.find(o=>o[0]===String(p[f.id]))||[,''])[1]:p[f.id]+' '+f.u}`).join('; ')}\nWyniki: ${R.kpi.map(k=>k[0]+': '+k[1]).join('; ')}\nObliczenia: ${R.calc.map(c=>c[0]+': '+c[1]+(c[2]?' ('+c[2]+')':'')).join('; ')}\nOstrzeżenia: ${R.warn.join(' | ')||'brak'}\nLista cięć: ${Object.values(R.cuts).map(c=>`${c.q}× ${c.n} ${c.a}×${c.b} dł.${c.L} [${c.e}]`).join('; ')}\nObróbka: ${R.ops.map(o=>o[0]+' – '+o[1]+' '+o[2]+' ×'+o[3]).join('; ')}\nFundamenty: ${Object.values(R.fnd).map(f=>f.q+'× '+f.n+' '+f.d).join('; ')||'brak'}`}
+const SYS='Jesteś doświadczonym mistrzem ciesielskim i stolarzem budowlanym. Pomagasz amatorowi zbudować konstrukcję z drewna. Odpowiadasz po polsku, językiem ciesielskim (oczep, płatew, krokiew, jętka, miecz, wrąb, siodło, czop, gniazdo, zamek, nakładka, legar, policzek, stopnica, podstopnica, rygiel, zastrzał, kotwa), ale tak, by laik zrozumiał. Podawaj konkretne wymiary w mm, kąty, kolejność prac i narzędzia. Opieraj się na danych projektu poniżej; jeśli coś w nich jest ryzykowne – powiedz wprost. Przy dachach pod śnieg i dużych obiektach zaznacz, kiedy potrzebny jest konstruktor lub zgłoszenie budowy. Bez lania wody, krótkie akapity i listy. Nie używaj tabel Markdown.';
+function renderChat(){$('chat').innerHTML='';S.chat.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');d.textContent=m.content;$('chat').appendChild(d)});$('chat').scrollTop=1e9}
+async function ask(q){if(!AI.sample||AI.busy||!q.trim())return;AI.busy=true;$('ask').disabled=true;S.chat.push({role:'user',content:q});renderChat();
+ const box=document.createElement('div');box.className='msg a';box.textContent='Myślę…';$('chat').appendChild(box);
+ const msgs=S.chat.map(m=>({role:m.role,content:m.content}));
+ msgs[0]={role:'user',content:SYS+'\n\nPYTANIE: '+msgs[0].content};
+ msgs[msgs.length-1]={role:'user',content:(msgs.length===1?SYS+'\n\n':'')+'AKTUALNE DANE PROJEKTU:\n'+context()+'\n\nPYTANIE: '+q};
+ const opts={onText:({text})=>{box.textContent=text;$('chat').scrollTop=1e9},cache:false};
+ if($('withPh').checked&&AI.img&&S.photos.length)opts.images=S.photos.slice(0,4).map(p=>toBlob(p.src));
+ try{const r=await AI.sample(msgs,opts);box.textContent=r.text;S.chat.push({role:'assistant',content:r.text})}
+ catch(e){box.textContent=e?.code==='rate_limited'?'Za dużo pytań naraz – spróbuj za chwilę.':e?.code==='not_granted'?'Asystent nie ma zgody na działanie w tym widoku.':'Nie udało się uzyskać odpowiedzi.';S.chat.pop()}
+ AI.busy=false;$('ask').disabled=false;save()}
+async function photoAI(){if(!AI.sample||AI.busy||!S.photos.length)return;AI.busy=true;const b=$('aiPhoto');b.disabled=true;b.textContent='Analizuję zdjęcie…';
+ const schema=Object.entries(TYPES).map(([k,t])=>`${k} (${t.name}): `+t.f.map(f=>f.o?`${f.id}=[${f.o.map(o=>o[0]).join('|')}]`:`${f.id} ${f.u} ${f.min}-${f.max}`).join(', ')).join('\n');
+ try{const r=await AI.sample.json(`Jesteś cieślą. Na zdjęciach jest miejsce, szkic lub wzór konstrukcji z drewna, którą ktoś chce zbudować. Obecnie wybrany typ: ${S.type}. Wybierz najlepiej pasujący typ i oszacuj parametry z widocznych proporcji (zakładaj typowe wymiary, np. drzwi ~200 cm, cegła 25 cm, krzesło 45 cm). Pola parametrów każdego typu:\n${schema}\nZwróć WYŁĄCZNIE JSON: {"typ":"klucz typu","parametry":{"id":wartość},"opis":"2-4 zdania po polsku: co widać, co założyłeś, co zmierzyć na miejscu"}`,{images:S.photos.slice(0,4).map(p=>toBlob(p.src)),modelTier:'default'});
+  const t=TYPES[r?.typ]?r.typ:S.type;const p=S.params[t];
+  for(const f of TYPES[t].f){const v=r?.parametry?.[f.id];if(v===undefined)continue;if(f.o){if(f.o.some(o=>o[0]===String(v)))p[f.id]=String(v)}else{const n=parseFloat(v);if(isFinite(n))p[f.id]=Math.min(Math.max(Math.round(n/f.st)*f.st,f.min),f.max)}}
+  S.type=t;renderTypes();renderForm();run(true);S.chat.push({role:'assistant',content:'Ze zdjęcia: '+String(r?.opis||'dobrałem parametry.')});renderChat();toast('Parametry dobrane ze zdjęcia – sprawdź je.');
+ }catch(e){toast(e?.code==='rate_limited'?'Za dużo zapytań – spróbuj za chwilę.':'Nie udało się przeanalizować zdjęcia.')}
+ AI.busy=false;b.disabled=false;b.textContent='Rozpoznaj z zdjęcia i dobierz wymiary';save()}
+
+/* ---------- zdarzenia ---------- */
+let deb;
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.type=b.dataset.t;renderTypes();renderForm();T.fitted=false;run(true)});
+$('fields').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P()[k]=e.target.value;clearTimeout(deb);deb=setTimeout(()=>run(false),e.target.tagName==='SELECT'?0:250)});
+$('reset').addEventListener('click',()=>{S.params[S.type]=defaults(S.type);renderForm();run(true)});
+['stocks','kerf','price','bag'].forEach(k=>$('s-'+k).addEventListener('input',e=>{S.settings[k]=k==='stocks'?e.target.value:parseFloat(e.target.value)||0;clearTimeout(deb);deb=setTimeout(()=>run(false),300)}));
+document.querySelectorAll('.tabs [data-v]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.v)));
+$('fit').addEventListener('click',fitCam);
+[['t-fund','fund'],['t-roof','roof'],['t-ctx','ctx'],['t-ground','ground']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S.view[k]=e.target.checked;build3D(false);if(S.view.tab!=='3d')draw2D();save()}));
+const ro2=new ResizeObserver(()=>{if(S.view.tab!=='3d')draw2D()});ro2.observe($('v2d'));
+$('photoIn').addEventListener('change',async e=>{for(const f of [...e.target.files].slice(0,Math.max(0,6-S.photos.length))){try{S.photos.push({src:await shrink(f),cap:f.name.replace(/\.[^.]+$/,'')})}catch(x){toast('Nie mogę odczytać pliku '+f.name)}}e.target.value='';if(S.photos.length>=6)toast('Maksymalnie 6 zdjęć.');renderPhotos();save()});
+$('photos').addEventListener('click',e=>{const i=e.target.dataset.del;if(i===undefined)return;S.photos.splice(+i,1);renderPhotos();save()});
+$('photos').addEventListener('input',e=>{const i=e.target.dataset.cap;if(i===undefined)return;S.photos[+i].cap=e.target.value;save()});
+$('aiPhoto').addEventListener('click',photoAI);
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value;$('q').value='';ask(q)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('chatForm').requestSubmit()}});
+$('pdf').addEventListener('click',makePDF);
+$('saveJson').addEventListener('click',async()=>{if(!AI.dl)return toast('Zapis plików nie jest dostępny w tym widoku.');try{await AI.dl.save({filename:`projekt-${S.type}.json`,data:JSON.stringify({...S,chat:[]})});toast('Projekt zapisany.')}catch(e){if(e?.code!=='declined')toast('Nie udało się zapisać.')}});
+$('loadJson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.type||!TYPES[d.type])throw 0;S={...S,...d,chat:S.chat};ensure();boot2(true);toast('Projekt wczytany.')}catch(x){toast('To nie jest plik projektu.')}e.target.value=''});
+
+/* ---------- start ---------- */
+function boot2(fit){renderTypes();renderForm();renderSettings();renderPhotos();renderChat();['fund','roof','ctx','ground'].forEach(k=>$('t-'+k).checked=S.view[k]!==false);run(fit);setTab(S.view.tab||'3d')}
+function start(d){
+ if(d&&d.type&&TYPES[d.type])S={...S,...d};else{try{const j=JSON.parse(localStorage.getItem('stolarz-v1')||'null');if(j&&TYPES[j.type])S={...S,...j}}catch(e){}}
+ ensure();init3D();boot2(true);
+ window.claude?.hot?.snapshot?.(()=>S);
+ use('downloads').then(x=>{AI.dl=x;if(!x){$('saveNote').textContent='Zapis PDF i plików działa w claude.ai w przeglądarce. Projekt zapisuje się w tej przeglądarce.'}});
+ use('sample').then(async x=>{AI.sample=x;if(!x){$('aiNote').textContent='Asystent jest dostępny po otwarciu strony w claude.ai.';$('ask').disabled=true;$('withPh').disabled=true;return}
+  try{const l=await x.limits();AI.img=!!l?.images}catch(e){}$('withPh').disabled=!AI.img;renderPhotos()});
+}
+const hot=window.claude?.hot;if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
