@@ -22,8 +22,8 @@ Raporty trafiają do folderu `raporty/`.
 
 ## Pomocnik stolarski
 
-- Agent `pomocnik-stolarski` – projektuje konstrukcje z drewna (altana, wiata, pergola, taras, płot, furtka, schody, donica, ławka, stół i inne): lista cięć, kąty, spadki, podpory, wręby, czopy, wpusty, nawierty, fundamenty, łączniki, zamówienie tarcicy. Czyta zdjęcia.
-- Aplikacja `stolarz/index.html` – kalkulator z modelem 3D, rzutami (przód, bok, góra) z wymiarami, zdjęciami, asystentem i zapisem do PDF. Otwórz plik w przeglądarce (wymaga internetu do wczytania bibliotek). Zapis PDF i asystent działają w wersji na claude.ai.
+- Agent `pomocnik-stolarski` – projektuje konstrukcje z drewna (altana, wiata, pergola, taras, płot, furtka, schody, donica, ławka, stół i dowolne inne). Zawsze daje plan przygotowania materiału w garażu (rozkrój, cięcia, skosy, wpusty, czopy, nawiercenia), kartę z rysunkiem każdego elementu i instrukcję montażu krok po kroku z oznaczeniami części. Liczy fundamenty, łączniki i zamówienie tarcicy, czyta zdjęcia, poprawia i uzupełnia model 3D.
+- Aplikacja `stolarz/index.html` – kalkulator z opisem projektu, typem „Inne” (dowolne elementy), modelem 3D, montażem krok po kroku w 3D, rzutami z wymiarami, rozkrojem desek, kartami elementów, zdjęciami, asystentem, który sam zmienia model, i zapisem do PDF. Otwórz plik w przeglądarce (wymaga internetu do wczytania bibliotek). Zapis PDF i asystent działają w wersji na claude.ai.
 
 ## Instalacja na komputerze (wszystkie projekty)
 
