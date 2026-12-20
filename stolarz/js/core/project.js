@@ -45,17 +45,18 @@
     project.answers = {}; project.decisions = {};
   };
 
-  const snap = p => U.clone({ params: p.params, answers: p.answers, decisions: p.decisions, model: p.model });
+  const snap = p => U.clone({ params: p.params, answers: p.answers, decisions: p.decisions, model: p.model, custom: p.custom || null });
   const restore = (p, s) => { Object.assign(p, U.clone(s)); };
 
   /* Jedna transakcja zmian. change:
-     {set:{id,value,via?,asConstraint?}} | {lock:{id,on}} | {bulk:[{id,value,src,lock}]} | {answer:{qid,opt}} | {decision:{key,value}} */
+     {set:{id,value,via?,asConstraint?}} | {lock:{id,on}} | {bulk:[{id,value,src,lock}]} | {answer:{qid,opt}} | {decision:{key,value}} | {custom:{parts,steps}} */
   PJ.apply = (project, change) => {
     const C = PJ.compile(project); if (!C) return { ok: false, msg: 'Brak modelu' };
     const before = PR.evaluate(C, project.params.v);
     const st = U.clone(project.params);
     const pin = [];
-    let answers = project.answers, decisions = project.decisions;
+    let answers = project.answers, decisions = project.decisions, custom = project.custom || null;
+    if (change.custom) custom = U.clone(change.custom);
     const setSrc = (id, s) => { st.src[id] = s; };
     if (change.set) {
       const { id, value, via, asConstraint } = change.set; const d = C.map[id];
@@ -100,11 +101,11 @@
     sol.adjusted.forEach(a => { st.src[a.id] = 'fit'; });
     st.v = sol.v;
     /* próbna budowa modelu – wyjątek = odrzucenie (ostatni poprawny model zostaje) */
-    const trial = Object.assign({}, project, { params: st, answers, decisions, ids: U.clone(project.ids) });
+    const trial = Object.assign({}, project, { params: st, answers, decisions, custom, ids: U.clone(project.ids) });
     try { PJ.rebuild(trial, { light: true }); } catch (e) { return { ok: false, rejected: true, msg: 'Model nie dał się zbudować: ' + e.message }; }
     project.history.undo.push(snap(project)); if (project.history.undo.length > 100) project.history.undo.shift();
     project.history.redo = [];
-    project.params = st; project.answers = answers; project.decisions = decisions; project.updated = U.today();
+    project.params = st; project.answers = answers; project.decisions = decisions; project.custom = custom; project.updated = U.today();
     const after = sol.P;
     return { ok: true, diff: PR.diff(C, before, after), adjusted: sol.adjusted };
   };
@@ -170,7 +171,7 @@
     r.status = s; r.approved = sameAsApproved ? last : null;
     return s;
   };
-  PJ.paramsHash = p => U.hash(JSON.stringify([p.model, p.params.v, p.params.lock, p.decisions, p.stock.map(s => [s.id, s.T, s.W, s.lengths, s.L]), p.cut]));
+  PJ.paramsHash = p => U.hash(JSON.stringify([p.model, p.params.v, p.params.lock, p.decisions, p.custom || null, p.stock.map(s => [s.id, s.T, s.W, s.lengths, s.L]), p.cut]));
   PJ.famHash = fin => U.hash(fin.families.map(f => f.id + ':' + f.sig + ':' + f.qty).join('|'));
 
   PJ.approve = (project, r, note) => {

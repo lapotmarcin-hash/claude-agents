@@ -179,7 +179,7 @@
     s: p.sect, L: rr(p.L), W: rr(p.W), T: rr(p.T), h: p.hand,
     o: p.outline.map(q => q.map(rr)),
     so: p.solids.map(s => [s.pts.map(q => q.map(rr)), rr(s.z0), rr(s.z1)]),
-    op: p.ops.filter(o => o.t !== 'mark').map(o => Object.keys(o).sort().filter(k => k !== 'j' && k !== 'why').map(k => [k, typeof o[k] === 'number' ? rr(o[k]) : o[k]])),
+    op: p.ops.filter(o => o.t !== 'mark').map(o => JSON.stringify(Object.keys(o).sort().filter(k => k !== 'j' && k !== 'why').map(k => [k, typeof o[k] === 'number' ? rr(o[k]) : o[k]]))).sort(), // kolejność operacji nie zmienia części
   }));
 
   /* ---------- rejestr stabilnych ID ---------- */
