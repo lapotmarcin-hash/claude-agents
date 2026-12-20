@@ -104,7 +104,7 @@ test('Kurnik: części skośne mają kąty geometryczne i krokwie mają siodło 
   const kr = r.B.parts.find(x => x.key === 'krokiew');
   const notch = kr.ops.find(o => o.t === 'notch');
   assert.ok(notch && notch.depthPerp <= 145 / 3);
-  assert.ok(kr.ops.filter(o => o.t === 'angle').every(o => Math.abs(o.geo - 25) < 1e-9));
+  assert.ok(kr.ops.filter(o => o.t === 'angle').every(o => Math.abs(o.saw - 25) < 1e-9));
   assert.ok(r.B.parts.some(x => /Słupek ściany szczytowej/.test(x.name) && x.ops.some(o => o.t === 'angle')));
   for (const v of [{}, { typ: 'szopa', Lr: 0 }, { pokr: 'gont' }, { pokr: 'bitum', fund: 'plyty' }, { wymRef: 'okladzina' }, { wymRef: 'wew', krokiew: 'k45x195' }, { Lh: 3000, B: 2000, drzwiH: 1200, furtkaH: 1300 }]) {
     const q = PJ.create('budynek', { values: v });

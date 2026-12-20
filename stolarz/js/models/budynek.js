@@ -147,7 +147,7 @@
     const studV = (key, name, band, zs, z45) => { // słupek ściany szczytowej, góra ścięta pod krokwią
       const h0 = yb(zs) - yS1, h1 = yb(zs + z45) - yS1;
       const p = B.part({ key, name, sect: K.s45, mod: mS, L: Math.max(h0, h1), W: z45, T: 95, o: [band, yS1, zs], x: [0, 1, 0], y: [0, 0, 1], outline: [[0, 0], [h0, 0], [h1, z45], [0, z45]] });
-      if (Math.abs(h1 - h0) > 0.5) B.op(p, { t: 'angle', end: 'P', ang: 90 - (h1 > h0 ? -1 : 1) * P.kat, geo: P.kat, why: 'górny koniec ścięty pod spadek dachu (kąt ' + U.deg(P.kat) + ')' });
+      if (Math.abs(h1 - h0) > 0.5) B.op(p, { t: 'angle', end: 'P', ang: 90 - (h1 > h0 ? -1 : 1) * P.kat, why: 'górny koniec ścięty pod spadek dachu (kąt ' + U.deg(P.kat) + ')' });
       studs.push(p); return p;
     };
     const gableWall = (band, opening, tag) => {
@@ -210,8 +210,8 @@
     pairXs.forEach(xr => {
       [[sB, nB, [xr + 45, yb(zE), zE]], [sF, nF, [xr, yb(zE), Bf - zE]]].forEach(([s, n, o]) => {
         const p = B.part({ key: 'krokiew', name: 'Krokiew', sect: P.krokiew, mod: mD, layer: 'dach', L: rafLen, W: hr, T: 45, o, x: s, y: n, outline: rafterPts.map(q => q.slice()) });
-        B.op(p, { t: 'angle', end: 'L', ang: 90 - P.kat, geo: P.kat, why: 'cięcie pionowe okapu' });
-        B.op(p, { t: 'angle', end: 'P', ang: 90 - P.kat, geo: P.kat, why: 'cięcie pionowe przy kalenicy' });
+        B.op(p, { t: 'angle', end: 'L', ang: 90 - P.kat, why: 'cięcie pionowe okapu' });
+        B.op(p, { t: 'angle', end: 'P', ang: 90 - P.kat, why: 'cięcie pionowe przy kalenicy' });
         const n0 = rafterPts[1], n1 = rafterPts[2], n2 = rafterPts[3];
         B.op(p, { t: 'notch', name: 'Siodło (wrąb) na oczep', poly: [n0, n1, n2], seat: 95, plumb: seatDepth, depthPerp: 95 * sa, x: n1[0], why: 'wrąb: siodło 95 mm na oczepie, cięcie pionowe ' + U.fmt(seatDepth) + ' mm' });
         rafters.push(p);
@@ -231,7 +231,7 @@
         const zb = zOnTop(yj0), ztop = zOnTop(yj0 + 145);
         const Lb = Bf - 2 * zb, dz = ztop - zb;
         const p = B.part({ key: 'jetka', name: 'Jętka', sect: 'd25x145', mod: mD, layer: 'dach', L: Lb, W: 145, T: 25, o: [xr + 70, yj0, zb], x: [0, 0, 1], y: [0, 1, 0], outline: [[0, 0], [Lb, 0], [Lb - dz, 145], [dz, 145]] });
-        B.op(p, { t: 'angle', end: 'L', ang: P.kat, geo: P.kat, why: 'koniec ścięty równolegle do krokwi' }); B.op(p, { t: 'angle', end: 'P', ang: P.kat, geo: P.kat, why: 'koniec ścięty równolegle do krokwi' });
+        B.op(p, { t: 'angle', end: 'L', ang: P.kat, why: 'koniec ścięty równolegle do krokwi' }); B.op(p, { t: 'angle', end: 'P', ang: P.kat, why: 'koniec ścięty równolegle do krokwi' });
         jetki.push(p);
       });
       if (jetki.length) B.joint({ key: 'j-jetka', type: 'wkrety', name: 'Jętki przy krokwiach', a: jetki, b: rafters, hw: [['wkret-6x120', 4 * jetki.length]], desc: 'Jętka z boku pary krokwi, po 2 wkręty 6×120 na końcu (lub śruba M10).' });
@@ -295,7 +295,7 @@
     const cOff = P.pokr === 'gont' ? 18 : 38;
     const bargePts = (() => {
       const vb = cOff - 145, vt = cOff; // względem płaszczyzny górnej krokwi
-      const pt = (z, v) => [z - v * sa, yt(z) + v * ca]; // punkt w (z,y) przesunięty o v po normalnej tylnej połaci
+      const pt = (z, v) => [z - v * sa, yPT + (z - 95) * ta + hr / ca + v * ca]; // linia tylnej połaci bez załamania w kalenicy // punkt w (z,y) przesunięty o v po normalnej tylnej połaci
       const zAt = (zTarget, v) => zTarget + v * sa; // z na linii górnej, aby po przesunięciu trafić w pion zTarget
       const raw = [pt(zAt(zE, vb), vb), pt(zAt(Bf / 2, vb), vb), pt(zAt(Bf / 2, vt), vt), pt(zAt(zE, vt), vt)];
       const o = raw[0];
@@ -308,49 +308,48 @@
       barges.push(B.part({ key: 'wiatrownica', name: 'Wiatrownica', sect: 'd25x145', mod: mP, layer: 'dach', L: bL, W: 145, T: 25, o: [xo, bO[1], bO[0]], x: sB, y: nB, outline: bLoc.map(q => q.slice()) }));
       barges.push(B.part({ key: 'wiatrownica', name: 'Wiatrownica', sect: 'd25x145', mod: mP, layer: 'dach', L: bL, W: 145, T: 25, o: [xo - 25, bO[1], Bf - bO[0]], x: sF, y: nF, outline: bLoc.map(q => q.slice()) }));
     });
-    barges.forEach(b => { B.op(b, { t: 'angle', end: 'L', ang: 90 - P.kat, geo: P.kat, why: 'cięcie pionowe przy okapie' }); B.op(b, { t: 'angle', end: 'P', ang: 90 - P.kat, geo: P.kat, why: 'cięcie pionowe w szczycie (styk z drugą wiatrownicą)' }); });
+    barges.forEach(b => { B.op(b, { t: 'angle', end: 'L', ang: 90 - P.kat, why: 'cięcie pionowe przy okapie' }); B.op(b, { t: 'angle', end: 'P', ang: 90 - P.kat, why: 'cięcie pionowe w szczycie (styk z drugą wiatrownicą)' }); });
     B.joint({ key: 'j-wiatr', type: 'wkrety', name: 'Wiatrownice na czołach łat', a: barges, b: battens.concat(covers, barges), hw: [['wkret-5x70', barges.length * 6]], desc: 'Wiatrownica przykręcona do czół łat / krawędzi deskowania, w szczycie styk na pion.' });
 
     /* --- okładzina z desek (z otworami) --- */
     const clad = [];
     const bw = 121, bt = 19;
-    const cladWall = (tag, plane, a0, a1, yBot, topFn, opens, apexSym) => {
-      // plane: {o(a,y)->world, x:[..], y:[..]} – deska w płaszczyźnie ściany, grubość na zewnątrz
-      let row = 0;
-      for (let y0 = yBot; ; y0 += bw, row++) {
-        const y1 = y0 + bw;
-        const ext = yy => { // zakres a, gdzie topFn(a) >= yy
-          if (!apexSym) return topFn(a0) >= yy - 1e-6 ? [a0, a1] : null;
-          const mid = (a0 + a1) / 2; if (topFn(mid) < yy - 1e-6) return null;
-          let lo = a0, hi = mid; if (topFn(a0) >= yy) return [a0, a1];
-          for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (topFn(m) >= yy) hi = m; else lo = m; }
-          return [hi, a0 + a1 - hi];
-        };
-        const eb = ext(y0); if (!eb || eb[1] - eb[0] < 100) break;
-        let et = ext(y1), h = bw;
-        if (!et) { const ym = topFn((a0 + a1) / 2); h = Math.min(bw, ym - y0); if (h < 30) break; et = ext(y0 + h); if (!et) { et = [(a0 + a1) / 2, (a0 + a1) / 2]; } }
-        // podział przez otwory przecinające ten rząd
+    /* deski okładziny: każdy rząd = prostokąt rzędu przycięty (Sutherland–Hodgman) do obszaru pod linią dachu
+       i podzielony przez otwory – obrys deski wynika z geometrii, kąty liczy silnik z obrysu */
+    const cladWall = (tag, plane, a0, a1, yBot, topPts, opens) => {
+      const region = [[a0, yBot - 1], [a1, yBot - 1]].concat(topPts.slice().reverse());
+      const yMax = Math.max(...topPts.map(q => q[1]));
+      for (let y0 = yBot, row = 0; y0 < yMax - 30; y0 += bw, row++) {
         let ivs = [[a0, a1]];
-        opens.filter(o => o.y0 < y0 + h - 1 && o.y1 > y0 + 1).forEach(o => { ivs = ivs.flatMap(([p, q]) => (o.a1 <= p || o.a0 >= q) ? [[p, q]] : [[p, o.a0], [o.a1, q]].filter(([r, s]) => s - r > 1)); });
+        opens.filter(o => o.y0 < y0 + bw - 1 && o.y1 > y0 + 1).forEach(o => { ivs = ivs.flatMap(([p, q]) => (o.a1 <= p || o.a0 >= q) ? [[p, q]] : [[p, o.a0], [o.a1, q]].filter(([r, t]) => t - r > 1)); });
         ivs.forEach(([p, q], k) => {
-          const b0 = [Math.max(p, eb[0]), Math.min(q, eb[1])], t0 = [Math.max(p, et[0]), Math.min(q, et[1])];
-          if (b0[1] - b0[0] < 100) return;
-          const pts = t0[1] - t0[0] > 1 ? [[0, 0], [b0[1] - b0[0], 0], [t0[1] - b0[0], h], [t0[0] - b0[0], h]] : [[0, 0], [b0[1] - b0[0], 0], [(t0[0] + t0[1]) / 2 - b0[0], h]];
-          const rect = Math.abs(t0[0] - b0[0]) < 0.5 && Math.abs(t0[1] - b0[1]) < 0.5 && h >= bw - 0.1;
-          const key = 'okl-' + tag + (rect ? '-pelna-' + Math.round(b0[1] - b0[0]) : '-r' + row + '-' + k);
-          const p0 = B.part({ key, name: 'Deska okładziny – ' + plane.name, sect: 'd19x121', mod: mO, layer: 'okladzina', L: b0[1] - b0[0], W: h, T: bt, o: plane.o(b0[0], y0), x: plane.x, y: [0, 1, 0], outline: pts });
+          let poly = MD.clipRect(region, { x0: p, x1: q, y0, y1: y0 + bw });
+          poly = poly.filter((pt, i) => { const nx = poly[(i + 1) % poly.length]; return Math.hypot(nx[0] - pt[0], nx[1] - pt[1]) > 0.05; });
+          poly = poly.filter((pt, i) => { const pr = poly[(i + poly.length - 1) % poly.length], nx = poly[(i + 1) % poly.length]; return Math.abs((pt[0] - pr[0]) * (nx[1] - pt[1]) - (pt[1] - pr[1]) * (nx[0] - pt[0])) > 1e-3; });
+          if (poly.length < 3) return;
+          const bb = U.p2.bbox(poly);
+          if (bb.w < 100 || bb.h < 30) return;
+          const pts = poly.map(([a, y]) => [a - bb.x0, y - y0]), h = bb.y1 - y0;
+          const rect = pts.length === 4 && Math.abs(Math.abs(U.p2.area(pts)) - bb.w * h) < 1;
+          const key = 'okl-' + tag + (rect ? '-pelna-' + Math.round(bb.w) + 'x' + Math.round(h) : '-r' + row + '-' + k);
+          const p0 = B.part({ key, name: 'Deska okładziny – ' + plane.name, sect: 'd19x121', mod: mO, layer: 'okladzina', L: bb.w, W: h, T: bt, o: plane.o(bb.x0, y0), x: plane.x, y: [0, 1, 0], outline: pts });
           if (h < bw - 0.1) B.op(p0, { t: 'rip', from: bw, to: h, why: 'zwęź deskę do ' + U.fmt(h) + ' mm' });
-          if (!rect && t0[1] - t0[0] > 1) { if (t0[0] - b0[0] > 0.5) B.op(p0, { t: 'angle', end: 'L', ang: P.kat, geo: P.kat, why: 'skos pod dach' }); if (b0[1] - t0[1] > 0.5) B.op(p0, { t: 'angle', end: 'P', ang: P.kat, geo: P.kat, why: 'skos pod dach' }); }
+          if (!rect) ['L', 'P'].forEach(end => { const e = MD.endAngle(p0, end); if (e && e.ang < 89.5) B.op(p0, { t: 'angle', end, why: 'skos pod dach' }); });
           clad.push(p0);
         });
       }
     };
+    const ytl = z => yPT + (z - 95) * ta + hr / ca; // górna linia krokwi tylnej połaci (bez załamania)
+    const gableTop = (a0, a1) => [[a0, ytl(a0)], [zr, ytl(zr)], [Bf - zr, ytl(zr)], [a1, ytl(Bf - a1)]];
     const capLong = yb(-bt) - 8;
-    cladWall('tyl', { name: 'ściana tylna domku', o: (a, y) => [a, y, -bt], x: [1, 0, 0] }, 0, xs1, yS0, () => capLong, [], false);
-    cladWall('przod', { name: 'ściana frontowa domku', o: (a, y) => [a, y, Bf], x: [1, 0, 0] }, 0, xs1, yS0, () => capLong, hasWin ? [{ a0: winX0, a1: winX1, y0: winY0, y1: winY1 }] : [], false);
-    cladWall('szczyt', { name: 'ściana szczytowa z drzwiami', o: (a, y) => [0, y, a], x: [0, 0, 1] }, -bt, Bf + bt, yS0, ytCap, [{ a0: door.z0, a1: door.z1, y0: yS1 - 1, y1: yS1 + door.h }], true);
-    if (run) cladWall('wsp', { name: 'ściana od wybiegu', o: (a, y) => [Lh + 47.5 + bt, y, a], x: [0, 0, 1] }, 95, Bf - 95, yS1, z => Math.min(yt(z), yb(zr)) - 1, pop ? [{ a0: pop.z0, a1: pop.z1, y0: yS1 - 1, y1: yS1 + pop.h }] : [], true);
-    else cladWall('szczyt2', { name: 'ściana szczytowa tylna', o: (a, y) => [Lh + bt, y, a], x: [0, 0, 1] }, -bt, Bf + bt, yS0, ytCap, [], true);
+    cladWall('tyl', { name: 'ściana tylna domku', o: (a, y) => [a, y, -bt], x: [1, 0, 0] }, 0, xs1, yS0, [[0, capLong], [xs1, capLong]], []);
+    cladWall('przod', { name: 'ściana frontowa domku', o: (a, y) => [a, y, Bf], x: [1, 0, 0] }, 0, xs1, yS0, [[0, capLong], [xs1, capLong]], hasWin ? [{ a0: winX0, a1: winX1, y0: winY0, y1: winY1 }] : []);
+    cladWall('szczyt', { name: 'ściana szczytowa z drzwiami', o: (a, y) => [0, y, a], x: [0, 0, 1] }, -bt, Bf + bt, yS0, gableTop(-bt, Bf + bt), [{ a0: door.z0, a1: door.z1, y0: yS1 - 1, y1: yS1 + door.h }]);
+    if (run) {
+      const Y = yb(zr) - 1, zq = 95 + (Y - yPT - hr / ca) / ta;
+      const top = zq > 95 ? [[95, ytl(95)], [zq, Y], [Bf - zq, Y], [Bf - 95, ytl(95)]] : [[95, Y], [Bf - 95, Y]];
+      cladWall('wsp', { name: 'ściana od wybiegu', o: (a, y) => [Lh + 47.5 + bt, y, a], x: [0, 0, 1] }, 95, Bf - 95, yS1, top, pop ? [{ a0: pop.z0, a1: pop.z1, y0: yS1 - 1, y1: yS1 + pop.h }] : []);
+    } else cladWall('szczyt2', { name: 'ściana szczytowa tylna', o: (a, y) => [Lh + bt, y, a], x: [0, 0, 1] }, -bt, Bf + bt, yS0, gableTop(-bt, Bf + bt), []);
     // „x” deski musi dać grubość na zewnątrz: ściana tylna: x=+X,y=+Y → z=+Z (do środka) → przesunięta o -bt (OK), szczyt: x=+Z → z=−X (na zewnątrz) OK
     let cross = 0; clad.forEach(c => { cross += Math.ceil(c.L / 600) + 1; });
     B.hwAdd('wkret-4x60', cross * 2, 'okładzina');
@@ -418,7 +417,7 @@
       const br = MD.brace([lz0, lA + 100], [lz1, lB], 100, { x0: lz0, x1: lz1, y0: lA + 100, y1: lB });
       const wu = [0, br.u[1], br.u[0]], wn = [0, br.n[1], br.n[0]];
       const bp = B.part({ key: 'drzwi-zastrzal', name: 'Zastrzał drzwi', sect: 'd22x100', mod: mDr, L: br.L, W: 100, T: 22, o: [-bt + 22, br.origin2[1], br.origin2[0]], x: wu, y: wn, outline: br.outline });
-      B.op(bp, { t: 'angle', end: 'L', ang: br.angle, geo: br.angle, why: 'oparcie na dolnej poprzeczce (od strony zawiasów)' }); B.op(bp, { t: 'angle', end: 'P', ang: br.angle, geo: br.angle, why: 'oparcie na górnej poprzeczce (od strony zamka)' });
+      B.op(bp, { t: 'angle', end: 'L', ang: br.angle, why: 'oparcie na dolnej poprzeczce (od strony zawiasów)' }); B.op(bp, { t: 'angle', end: 'P', ang: br.angle, why: 'oparcie na górnej poprzeczce (od strony zamka)' });
       dParts.push(bp);
       B.joint({ key: 'j-drzwi', type: 'wkrety', name: 'Skrzydło drzwi (deski + rama Z)', a: dParts, b: dParts.concat(clad, studs, sills, headers), hw: [['wkret-4x40', dParts.length * 6], ['zawias-pas', 3], ['zasuwa', 1]], insert: [-1, 0, 0], desc: 'Deski przykręcone od wewnątrz do poprzeczek i zastrzału (po 2 wkręty 4×40 na skrzyżowanie). Zastrzał opiera się dołem po stronie zawiasów.' });
     }
@@ -433,7 +432,7 @@
       fParts.push(s1, s2, r1, r2, r3);
       const br = MD.brace([z0 + 45, y0 + 45], [z1 - 45, (y0 + y1) / 2 - 22.5], 45, { x0: z0 + 45, x1: z1 - 45, y0: y0 + 45, y1: (y0 + y1) / 2 - 22.5 });
       const bp = B.part({ key: 'furtka-zastrzal', name: 'Zastrzał furtki', sect: K.s45s, mod: mFu, L: br.L, W: 45, T: 45, o: [x1, br.origin2[1], br.origin2[0]], x: [0, br.u[1], br.u[0]], y: [0, br.n[1], br.n[0]], outline: br.outline });
-      B.op(bp, { t: 'angle', end: 'L', ang: br.angle, geo: br.angle, why: 'oparcie w narożniku dolnym (zawiasy)' }); B.op(bp, { t: 'angle', end: 'P', ang: br.angle, geo: br.angle, why: 'oparcie w narożniku górnym' });
+      B.op(bp, { t: 'angle', end: 'L', ang: br.angle, why: 'oparcie w narożniku dolnym (zawiasy)' }); B.op(bp, { t: 'angle', end: 'P', ang: br.angle, why: 'oparcie w narożniku górnym' });
       fParts.push(bp);
       const fm = B.part({ key: 'siatka-furtka', name: 'Siatka furtki', sect: 'siatka1000', mat: 'siatka', mod: mFu, layer: 'siatka', noCollide: true, L: y1 - y0, W: z1 - z0, T: 1.5, o: [Lt, y0, z0], x: [0, 1, 0], y: [0, 0, 1] });
       fParts.push(fm);

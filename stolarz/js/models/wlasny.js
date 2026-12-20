@@ -26,8 +26,8 @@
       const outline = (angL !== 90 || angP !== 90) ? MD.endCutOutline(c.L, W, angL, angP) : null;
       for (let i = 0; i < (c.qty || 1); i++) {
         const p = B.part({ key: c.key || ('c' + (ci + 1)), name: c.name || ('Element ' + (ci + 1)), sect: c.sect, mat: sheet ? 'plyta' : 'drewno', mod: m, L: c.L, W, T, o: [0, yRow, zRow], x: [1, 0, 0], y: [0, 0, 1], outline, grainLock: sheet ? !!c.grain : undefined, noCollide: true, custom: true });
-        if (angL !== 90) B.op(p, { t: 'angle', end: 'L', ang: angL, geo: 90 - angL, why: c.whyL || 'cięcie kątowe końca L' });
-        if (angP !== 90) B.op(p, { t: 'angle', end: 'P', ang: angP, geo: 90 - angP, why: c.whyP || 'cięcie kątowe końca P' });
+        if (angL !== 90) B.op(p, { t: 'angle', end: 'L', ang: angL, why: c.whyL || 'cięcie kątowe końca L' });
+        if (angP !== 90) B.op(p, { t: 'angle', end: 'P', ang: angP, why: c.whyP || 'cięcie kątowe końca P' });
         (c.holes || []).forEach(h => B.op(p, { t: 'hole', face: h.face || 'A', x: h.x, y: h.y, z: h.face === 'B' || h.face === 'D' ? (h.z ?? T / 2) : (h.face === 'C' ? 0 : T), d: h.d, depth: h.depth || null, why: h.why || 'otwór' }));
         (byStep[c.step || 1] = byStep[c.step || 1] || []).push(p);
         zRow += W + 60;

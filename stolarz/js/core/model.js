@@ -240,6 +240,32 @@
     return segs;
   };
 
+  /* ---------- kąty końców z obrysu (prawda geometryczna, nie deklaracja) ----------
+     ang = kąt między linią cięcia a krawędzią długą (90° = cięcie proste), saw = nastawa piły od zera (90 − ang),
+     cutLen = długość linii cięcia; sides = długości krawędzi D (y = min) i B (y = max) – dłuższy / krótszy bok. */
+  M.endAngle = (p, end) => {
+    const pts = p.outline, bb = U.p2.bbox(pts);
+    let best = null;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (Math.abs(dy) < 1e-6 || len < 1) continue;
+      const mx = (a[0] + b[0]) / 2;
+      if ((end === 'L') !== (mx < (bb.x0 + bb.x1) / 2)) continue;
+      if (!best || len > best.len) best = { len, a, b, dx, dy };
+    }
+    if (!best) return null;
+    const ang = Math.atan2(Math.abs(best.dy), Math.abs(best.dx)) * 180 / Math.PI;
+    /* od której krawędzi mierzony kąt ostry: D (y min) czy B (y max) */
+    const lowX = best.a[1] < best.b[1] ? best.a[0] : best.b[0], highX = best.a[1] < best.b[1] ? best.b[0] : best.a[0];
+    const longerAt = end === 'L' ? (lowX < highX ? 'D' : 'B') : (lowX > highX ? 'D' : 'B');
+    return { ang, saw: 90 - ang, cutLen: best.len, from: longerAt, pts: [best.a, best.b] };
+  };
+  M.sides = p => {
+    const bb = U.p2.bbox(p.outline); const pts = p.outline; let D = 0, Bq = 0;
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if (Math.abs(a[1] - b[1]) < 1e-6) { if (Math.abs(a[1] - bb.y0) < 0.5) D += Math.abs(b[0] - a[0]); else if (Math.abs(a[1] - bb.y1) < 0.5) Bq += Math.abs(b[0] - a[0]); } }
+    return { D, B: Bq, long: Math.max(D, Bq), short: Math.min(D, Bq) };
+  };
+
   /* ---------- finalizacja: podział, ID, BOM, kontrola spójności ---------- */
   M.finalize = (project, B) => {
     const reg = M.registry(project);
@@ -259,6 +285,11 @@
         'Takiej części nie da się wyciąć z dostępnego materiału.',
         plan ? `Zatwierdź podział na ${plan.length + 1} odcinki (${p.split.name}), dodaj dłuższy surowiec w katalogu albo zmień wymiar.` : 'Dodaj dłuższy surowiec w katalogu albo zmień geometrię.',
         { decision: plan ? { key: dkey, label: `Podziel: ${p.split.name} (${[0].concat(plan).map((c, i, a) => U.fmt((i < a.length - 1 ? a[i + 1] : p.L) - c)).join(' + ')} mm)` } : null, partKey: p.key, sameKeyGroup: true });
+    });
+    /* 1b. kąty cięć wyliczone z obrysu */
+    B.parts.forEach(p => {
+      p.ops.filter(o => o.t === 'angle').forEach(o => { const e = M.endAngle(p, o.end); if (e) Object.assign(o, { ang: e.ang, saw: e.saw, cutLen: e.cutLen, from: e.from }); });
+      p.sides = M.sides(p);
     });
     /* 2. unikalne uid instancji */
     B.parts.forEach((p, i) => { p.uid = 'u' + i; });
