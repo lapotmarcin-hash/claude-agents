@@ -203,7 +203,8 @@
         </div>
         ${S.analysis ? A.analysisView() : ''}
         <h3>Zdjęcia <small class="muted">(${photos.length}; dowolnie wiele – miniatury, kolejność, podgląd, usuwanie)</small></h3>
-        <div class="drop" id="drop" data-act="pickPhotos" tabindex="0" role="button" aria-label="Dodaj zdjęcia: kliknij lub upuść pliki">Upuść zdjęcia tutaj lub <u>wybierz z dysku</u><input type="file" id="photoIn" accept="image/*" multiple hidden></div>
+        <input type="file" id="photoIn" class="vh" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" multiple>
+        <label class="drop" id="drop" for="photoIn">Dodaj zdjęcia – <u>kliknij, aby wybrać</u> (z telefonu: galeria lub aparat) albo upuść pliki tutaj</label>
         <ol class="thumbs">${photos.map((ph, i) => `<li${p.photoBase === ph.id ? ' class="base"' : ''}><button type="button" class="th" data-act="photoView" data-v="${i}" aria-label="Podgląd zdjęcia ${i + 1}"><img src="${ph.url}" alt="Zdjęcie ${i + 1}: ${esc(ph.name)}"></button>
           <div class="thb"><span>${i + 1}</span><button type="button" data-act="photoMove" data-v="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Przesuń w lewo">◀</button><button type="button" data-act="photoMove" data-v="${i}" data-d="1" ${i < photos.length - 1 ? '' : 'disabled'} aria-label="Przesuń w prawo">▶</button><button type="button" data-act="photoDel" data-v="${i}" aria-label="Usuń zdjęcie">✕</button></div>
           <input id="pv-${ph.id}" data-chg="photoVar" data-v="${i}" value="${esc(ph.variant || '')}" placeholder="wariant (A/B…)" aria-label="Wariant zdjęcia ${i + 1}"></li>`).join('')}</ol>
@@ -318,20 +319,32 @@
   };
 
   /* zdjęcia: zmniejszenie do 1280 px (JPEG), przechowywane w projekcie */
+  /* zdjęcia: typ z MIME albo z rozszerzenia (Android potrafi podać pusty typ); każdy pominięty plik jest zgłoszony, nic nie znika po cichu */
+  const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
   A.addPhotos = async files => {
-    const list = Array.from(files || []).filter(f => /^image\//.test(f.type));
+    const all = Array.from(files || []), list = all.filter(f => /^image\//.test(f.type) || IMG_EXT.test(f.name || ''));
+    const skipped = all.filter(f => !list.includes(f)).map(f => f.name);
+    const failed = [];
+    let added = 0;
     for (const f of list) {
       try {
         const url = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); });
-        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+        /* dekodowanie: najpierw createImageBitmap (szybkie, obsługuje więcej formatów), potem <img> */
+        let img = null;
+        if (g.createImageBitmap) try { img = await g.createImageBitmap(f); } catch (e) { img = null; }
+        if (!img) img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
         const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         S.p.photos.push({ id: 'F' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name: f.name, url: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height, variant: '' });
-      } catch (e) { A.toast('Nie udało się wczytać ' + f.name, 'err'); }
+        added++;
+      } catch (e) { failed.push(f.name); }
     }
     A.persist(); A.render();
+    if (added) A.toast(`Dodano zdjęć: ${added}.` + (S.storageWarn ? ' Uwaga: pamięć przeglądarki pełna – zapisz projekt do pliku JSON, żeby nie stracić zdjęć.' : ''));
+    if (failed.length) A.toast(`Nie udało się odczytać: ${failed.join(', ')}. Jeśli to zdjęcia HEIC z iPhone'a, wybierz „Najbardziej zgodne” (JPG) w ustawieniach aparatu lub wyślij jako JPG.`, 'err');
+    if (skipped.length) A.toast(`Pominięto pliki, które nie są zdjęciami: ${skipped.join(', ')}.`, 'err');
+    if (!all.length) A.toast('Nie wybrano żadnego pliku.', 'err');
   };
-  A.H.pickPhotos = () => document.getElementById('photoIn').click();
   A.H.photoMove = el => { const i = +el.dataset.v, d = +el.dataset.d, ph = S.p.photos; const j = i + d; if (j < 0 || j >= ph.length) return; [ph[i], ph[j]] = [ph[j], ph[i]]; A.persist(); A.render(); };
   A.H.photoDel = async el => { const i = +el.dataset.v; if (!(await A.confirm('Usuń zdjęcie', `Usunąć zdjęcie ${i + 1}?`, 'Usuń'))) return; const [x] = S.p.photos.splice(i, 1); if (S.p.photoBase === x.id) S.p.photoBase = null; A.persist(); A.render(); };
   A.H.photoView = el => { const i = +el.dataset.v, ph = S.p.photos[i]; A.modal({ title: `Zdjęcie ${i + 1} z ${S.p.photos.length}`, wide: true, body: `<img class="big" src="${ph.url}" alt="${esc(ph.name)}"><p class="muted">${esc(ph.name)} · ${ph.w}×${ph.h} px${ph.variant ? ' · wariant ' + esc(ph.variant) : ''}</p>`, buttons: [{ label: 'Ustaw jako bazę', v: 'base' }, { label: 'Zamknij', v: null, primary: true }] }).then(v => { if (v === 'base') { S.p.photoBase = ph.id; A.persist(); A.render(); } }); };
@@ -544,7 +557,7 @@
       const el = e.target.closest && e.target.closest('[data-chg]');
       if (el && e.key === 'Enter' && el.tagName === 'INPUT') { e.preventDefault(); clearTimeout(debT); run(el); return; }
       if ((e.ctrlKey || e.metaKey) && !e.target.closest('input,textarea') && (e.key === 'z' || e.key === 'y')) { e.preventDefault(); A.H[e.key === 'z' ? 'undo' : 'redo'](); }
-      if (e.target.id === 'drop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); A.H.pickPhotos(); }
+      if (e.target.id === 'drop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); }
     });
     document.addEventListener('input', e => {
       const el = e.target;

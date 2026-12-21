@@ -43,8 +43,21 @@ test('Opis + 10 zdjęć bez kategorii → propozycja z tabelą parametrów (mini
   }
   await page.fill('#desc', 'Regał na książki 1200 × 400 × 1800 mm z płyty 18 mm, 3 półki.');
   await page.dispatchEvent('#desc', 'focusout');
-  await page.setInputFiles('#photoIn', files);
+  /* prawdziwa ścieżka użytkownika: kliknięcie pola „Dodaj zdjęcia” musi otworzyć okno wyboru plików */
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.click('#drop')]);
+  assert.ok(chooser.isMultiple(), 'wybór wielu zdjęć naraz');
+  await chooser.setFiles(files.slice(0, 7));
+  await page.waitForFunction(() => document.querySelectorAll('.thumbs li').length === 7);
+  /* drugie dodanie (dokładanie zdjęć) + plik bez typu MIME z rozszerzeniem .jpg (Android) + plik, który nie jest zdjęciem */
+  const noType = path.join(OUT, 'bez-typu.jpg'); fs.copyFileSync(files[7], noType);
+  const txt = path.join(OUT, 'notatka.txt'); fs.writeFileSync(txt, 'to nie jest zdjęcie');
+  const [ch2] = await Promise.all([page.waitForEvent('filechooser'), page.click('#drop')]);
+  const buf = (f, mimeType) => ({ name: path.basename(f), mimeType, buffer: fs.readFileSync(f) });
+  await ch2.setFiles([buf(files[8], 'image/png'), buf(files[9], 'image/png'), buf(noType, ''), buf(txt, 'text/plain')]);
   await page.waitForFunction(() => document.querySelectorAll('.thumbs li').length === 10);
+  assert.ok(await page.$eval('#toasts', e => /Pominięto pliki.*notatka\.txt/.test(e.innerText)), 'plik, który nie jest zdjęciem, jest zgłoszony, a nie pominięty po cichu');
+  /* 7 + 2 + 1 (bez typu MIME) = 10 zdjęć; plik tekstowy odrzucony */
+  assert.equal(await page.$$eval('.thumbs li img', l => l.some(i => /bez-typu/.test(i.alt))), true, 'plik .jpg bez typu MIME przyjęty');
   const first = await page.$eval('.thumbs li:nth-child(1) img', e => e.alt.split(': ')[1]);
   await page.click('.thumbs li:nth-child(1) [data-act=photoMove][data-d="1"]');
   assert.equal(await page.$eval('.thumbs li:nth-child(2) img', e => e.alt.split(': ')[1]), first, 'zdjęcie przesunięte');
