@@ -190,7 +190,9 @@
     const keep = Math.max(40, 0.9 * Wv), breaks = [];
     for (let i = 0; i < s.length - 1; i++) if (s[i + 1] - s[i] > 3 * keep) breaks.push([s[i] + keep, s[i + 1] - keep]);
     if (!breaks.length) return { f: x => x, L: p.L, breaks: [] };
-    const gap = 0.5 * keep;
+    /* szerokość przerw dobrana tak, by widok zachował smukłe proporcje (≈ maxRatio : 1), a nie skrócił się do „kikuta” */
+    const cut = U.sum(breaks, ([a, b]) => b - a), target = Math.min(p.L, maxRatio * Wv);
+    const gap = Math.max(0.5 * keep, Math.min(Math.min(...breaks.map(([a, b]) => b - a)), (target - (p.L - cut)) / breaks.length));
     const f = x => { let d = 0; for (const [a, b] of breaks) { if (x >= b) d += (b - a) - gap; else if (x > a) d += (x - a) * (1 - gap / (b - a)); } return x - d; };
     return { f, L: f(p.L), breaks: breaks.map(([a, b]) => [f(a), f(b)]) };
   };
@@ -199,11 +201,24 @@
   /* widok strony A (z C kreskowanymi) – obrys (x,y), operacje, wymiary od bazy, kąty, bąbelki */
   D.faceView = (p, opt = {}) => {
     const face = opt.face || 'A', other = face === 'A' ? 'C' : 'A';
-    const W = opt.w || 760, H = opt.h || 300, M = 66;
+    const W = opt.w || 760, M = 66;
     const br = D.breaker(p, p.W);
     const bb = U.p2.bbox(p.outline);
-    const k = Math.min((W - 2 * M) / (br.L || 1), (H - 2 * M) / (bb.h || 1));
-    const ox = M + ((W - 2 * M) - br.L * k) / 2 - br.f(bb.x0) * k, oy = H - M - ((H - 2 * M) - bb.h * k) / 2;
+    /* opt.fitH: wysokość rysunku z proporcji części (niska listwa = niski rysunek), w granicach [opt.minH, opt.h] */
+    const nTop = U.uniq(p.ops.filter(o => (o.t === 'hole' || o.t === 'mortise' || o.t === 'groove') && (o.face === face || o.face === other)).map(o => r1(o.t === 'hole' ? o.x : o.x0))).length;
+    const topNeed = nTop && nTop <= 8 ? 34 + nTop * 13 + 14 : 30; /* łańcuch wymiarów nad rysunkiem */
+    let H, k, ox, oy;
+    if (opt.fitH) {
+      /* wysokość z proporcji: u góry tylko miejsce na tytuł i łańcuch wymiarów, na dole na wymiar całkowity */
+      const Mb = 58, maxH = opt.h || 300;
+      k = Math.min((W - 2 * M) / (br.L || 1), (maxH - topNeed - Mb) / (bb.h || 1));
+      H = Math.max(opt.minH || 120, Math.ceil(topNeed + bb.h * k + Mb));
+      ox = M + ((W - 2 * M) - br.L * k) / 2 - br.f(bb.x0) * k; oy = H - Mb;
+    } else {
+      H = opt.h || 300;
+      k = Math.min((W - 2 * M) / (br.L || 1), (H - 2 * M) / (bb.h || 1));
+      ox = M + ((W - 2 * M) - br.L * k) / 2 - br.f(bb.x0) * k; oy = H - M - ((H - 2 * M) - bb.h * k) / 2;
+    }
     const S = (x, y) => [ox + br.f(x) * k, oy - (y - bb.y0) * k];
     const num = opt.numbers || (() => null);
     let body = `<path d="${pathOf(p.outline.map(q => S(q[0], q[1])))}" fill="${p.mat === 'plyta' ? '#f6eedb' : '#f4e2c4'}" stroke="${D.INK}" stroke-width="1.4"/>`;
@@ -360,7 +375,7 @@
     sh.rects.forEach(r => {
       const x = M + r.x * k, y = M + r.y * k, w = r.w * k, h = r.h * k;
       body += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${D.palette(fams.indexOf(r.fam))}" stroke="${D.INK}" stroke-width="0.8"/>`;
-      if (w > 44 && h > 24) body += D.text(x + w / 2, y + h / 2 - 1, r.id, { size: 10, bold: true }) + D.text(x + w / 2, y + h / 2 + 11, `${f1(r.w)}×${f1(r.h)}${r.rot ? ' ↻' : ''}`, { size: 8.5 });
+      if (w > 44 && h > 24) body += D.text(x + w / 2, y + h / 2 - 1, r.id, { size: 10, bold: true }) + D.text(x + w / 2, y + h / 2 + 11, `${f1(r.w)}×${f1(r.h)}${r.rot ? ' (obr.)' : ''}`, { size: 8.5 });
       else if (w > 20 && h > 10) body += D.text(x + w / 2, y + h / 2 + 3, r.id, { size: 7.5 });
       if (r.order && w > 24 && h > 24) body += D.bubble(x + 9, y + 9, r.order, { r: 6.5, size: 7.5 });
     });

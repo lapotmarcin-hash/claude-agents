@@ -162,6 +162,21 @@
         return { url, empty: nonWhite === 0, w, h };
       },
       orbit: (dAz) => { const off = cam.position.clone().sub(controls.target); off.applyAxisAngle(new T.Vector3(0, 1, 0), dAz); cam.position.copy(controls.target.clone().add(off)); controls.update(); render(); },
+      /* punkt na ekranie (px w oknie) środka widocznej powierzchni części – do testów i podpowiedzi */
+      screenOf: uid => {
+        const grp = st.meshes.get(uid); if (!grp) return null;
+        const box = new T.Box3().setFromObject(grp); const c = box.getCenter(new T.Vector3());
+        const rect = renderer.domElement.getBoundingClientRect();
+        /* próbkuj punkty bryły, wybierz ten, który raycast trafia jako pierwszy */
+        const cand = [c].concat([0.25, 0.5, 0.75].flatMap(a => [0.25, 0.5, 0.75].map(b => new T.Vector3(box.min.x + (box.max.x - box.min.x) * a, box.min.y + (box.max.y - box.min.y) * b, box.max.z))));
+        for (const q of cand) {
+          const v = q.clone().project(cam); const m = new T.Vector2(v.x, v.y);
+          const rc = new T.Raycaster(); rc.setFromCamera(m, cam);
+          const hit = rc.intersectObjects(root.children.filter(x => x.visible), true).find(h => h.object.isMesh && h.object.userData.p);
+          if (hit && hit.object.userData.p.uid === uid) return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height };
+        }
+        return null;
+      },
       cameraState: () => ({ pos: cam.position.toArray().map(v => Math.round(v)), target: controls.target.toArray().map(v => Math.round(v)), view: st.currentView }),
       dispose: () => { if (ro) ro.disconnect(); controls.dispose(); renderer.dispose(); host.innerHTML = ''; },
     };
