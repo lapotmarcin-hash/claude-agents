@@ -20,6 +20,8 @@ Uruchamianie (w Claude Code otwartym w tym repozytorium):
 
 Raporty trafiają do folderu `raporty/`.
 
+Pełna lista agentów z opisem po polsku: [AGENCI.md](AGENCI.md) (oraz [AGENCI.xlsx](AGENCI.xlsx)).
+
 ## Instalacja na komputerze (wszystkie projekty)
 
 ```bash
